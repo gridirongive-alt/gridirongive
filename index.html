@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Gridiron Give</title>
+    <link rel="icon" href="gridirongivelogo.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Sport display fonts for a more aggressive athletic feel -->
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <a id="homeLink" href="#" aria-label="Gridiron Give Home" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit">
+          <img src="gridirongivelogo.png" alt="Gridiron Give" />
+          <h1>Gridiron Give</h1>
+        </a>
+      </div>
+      <div class="controls">
+        <input id="searchInput" placeholder="Search players by name..." autocomplete="off" />
+        <div id="searchDropdown" class="dropdown"></div>
+        <button id="btnRegister">Register</button>
+        <button id="btnLogin">Login</button>
+        <button id="btnDashboard" class="hidden">Dashboard</button>
+        
+      </div>
+    </header>
+
+    <main id="main">
+      <section id="home" style="padding:64px 0;">
+      <div id="hero">
+        <div class="container" style="text-align:center; max-width:900px; margin:auto; padding:48px 24px;">
+        <h1 style="font-size:3rem; margin-bottom:24px;">Support Young <span class="accent">Athletes</span></h1>
+        <p class="lead" style="font-size:1.5rem; margin-bottom:32px;">Help youth football players get the equipment they need to play the game they love.</p>
+        <div class="hero-cta" style="margin-top:32px;">
+          <h3 style="font-size:2rem;">Find a Player to Support</h3>
+          <p class="muted" style="font-size:1.1rem;">Every donation makes a difference. Search players by name</p>
+          <div class="center-search" style="display:inline-block; margin-top:16px;">
+          <input id="homeSearch" placeholder="Search for a players name.." style="font-size:1.1rem; padding:12px 16px; width:320px;" />
+          <div id="homeSearchDropdown" class="dropdown"></div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+        
+
+        
+
+        <div class="container">
+          <h3 style="margin-top:28px">Featured Players</h3>
+          <div id="playerList" class="featured-grid"></div>
+        </div>
+      </section>
+
+      <section id="playerPage" class="hidden">
+        <!-- populated dynamically -->
+      </section>
+
+      <section id="dashboard" class="hidden">
+        <div class="container">
+        <h2>Your Player Dashboard</h2>
+        <div class="tabs">
+          <button data-tab="equipment" class="active">Equipment</button>
+          <button data-tab="donations">Donations</button>
+          <button data-tab="profile">Profile</button>
+        </div>
+
+        <!-- Equipment tab: left = image (50%), right = bank (50%) -->
+        <div id="tabProfile" class="tabpane">
+          <div class="equipment-layout">
+            <div class="equip-left">
+              <label>Upload Player Photo (in gear)</label>
+              <input id="imgUpload" type="file" accept="image/*" />
+              <div id="imgCanvas" class="img-canvas">Upload a player photo. Equipment is managed in the Equipment Bank to the right.</div>
+              <div style="margin-top:12px;">
+                <button id="saveChangesLeft">Save Changes</button>
+              </div>
+            </div>
+            <div class="equip-right">
+              <div class="side-bank">
+                <h4>Equipment Bank</h4>
+                <div class="side-bank-list">
+                  <div class="bank-item" data-name="Helmet">Helmet <input type="number" class="price-input" min="1" value="60" /></div>
+                  <div class="bank-item" data-name="Visor">Visor <input type="number" class="price-input" min="1" value="35" /></div>
+                  <div class="bank-item" data-name="Jersey(s)">Jersey(s) <input type="number" class="price-input" min="1" value="80" /></div>
+                  <div class="bank-item" data-name="Shoulder Pads">Shoulder Pads <input type="number" class="price-input" min="1" value="120" /></div>
+                  <div class="bank-item" data-name="Pants">Pants <input type="number" class="price-input" min="1" value="50" /></div>
+                  <div class="bank-item" data-name="Knee and Thigh Pads">Knee and Thigh Pads <input type="number" class="price-input" min="1" value="45" /></div>
+                  <div class="bank-item" data-name="Socks">Socks <input type="number" class="price-input" min="1" value="10" /></div>
+                  <div class="bank-item" data-name="Cleats">Cleats <input type="number" class="price-input" min="1" value="70" /></div>
+                  <div class="bank-item" data-name="Accessories">Accessories <input type="number" class="price-input" min="1" value="25" /></div>
+                </div>
+                <p class="hint">Edit the price for each equipment item.</p>
+                <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+                  <button id="saveChangesBtn">Save Changes</button>
+                  <button id="clearTagsBtn">Clear Tags</button>
+                </div>
+                <div style="margin-top:12px">
+                  <button id="addTagBtn">Add Tag</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tabDonations" class="tabpane hidden">
+          <h3>Donations & Withdraw</h3>
+          <div id="donationSummary"></div>
+          <button id="withdrawBtn">Withdraw (simulate)</button>
+        </div>
+
+        <!-- New Profile tab: moved from Profile & Tags right column -->
+        <div id="tabProfileInfo" class="tabpane hidden">
+          <div class="profile-setup profile-only">
+            <div class="profile-form" style="max-width:640px;margin:0">
+              <label>First name</label>
+              <input id="firstName" />
+              <label>Last name</label>
+              <input id="lastName" />
+              <label>Email</label>
+              <input id="email" />
+              <label>Home town (City, State)</label>
+              <input id="hometown" />
+              <label>Team name</label>
+              <input id="team" />
+              <label>Description</label>
+              <textarea id="description" rows="6"></textarea>
+              <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+                <button id="saveProfile">Save Profile</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modals -->
+    <div id="modal" class="modal hidden"></div>
+
+    <template id="playerCardTpl">
+      <div class="player-card">
+        <img class="thumb" src="" />
+        <div class="info">
+          <h4 class="name"></h4>
+          <div class="team"></div>
+          <div class="card-progress">
+            <div class="cp-bar"><div class="cp-fill" style="width:0%"></div></div>
+            <div class="cp-pct">0%</div>
+          </div>
+          <a class="viewLink" href="#">View Page</a>
+        </div>
+      </div>
+    </template>
+
+    <!-- Square Web Payments SDK (sandbox). Replace with production key when ready. -->
+    <script src="https://sandbox.web.squarecdn.com/v1/square.js"></script>
+    <script>
+      // replace with your sandbox Application ID + Location ID
+      window.SQUARE_APPLICATION_ID = 'sandbox-sq0idb-V092rZcv87q0-dy_U-YXJA';
+      window.SQUARE_LOCATION_ID = 'EAAAl9h0UR0MvS-LIhkUt8QVi3SqZ1XTulz5ufC73Dx9QBi9NJA6kJ6jNEd1nX0E';
+    </script>
+    <script src="app.js"></script>
+  </body>
+</html>

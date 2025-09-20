@@ -1,0 +1,318 @@
+.price-input {
+  width: 60px;
+  margin-left: 8px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  border: 1px solid #bbb;
+  font-size: 14px;
+  background: #f6f6f6;
+  color: #222;
+}
+:root{
+	--green:#137f3a;
+	--light:#e9f6ec;
+	--muted:#666;
+}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0;color:#222}
+html,body{height:100%;}
+/* background tuning variables */
+:root{
+  --bg-overlay: 0.78; /* higher = more overlay so green mutes more */
+  --container-opaque: 0.86;
+  --font-display: 'Bebas Neue', 'Oswald', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  --font-ui: 'Oswald', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+}
+/* Apply fonts globally: display font for headings and UI font for components; body uses Inter for readable copy but we will enforce UI/display across many elements below */
+body{font-family:Inter, system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0;color:#222;
+  /* subtle textured background from the attached asset with a soft white overlay for readability */
+  background-color: #f7faf7; /* fallback for environments that block images */
+  background-image: linear-gradient(rgba(255,255,255,var(--bg-overlay)), rgba(255,255,255,var(--bg-overlay))), url('whitegreenbackground.jpeg');
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+}
+/* side fades removed - user requested no white opacity on left/right edges */
+.container{max-width:1180px;margin:0 auto;padding:20px}
+.container{max-width:1180px;margin:0 auto;padding:20px; background: rgba(255,255,255,var(--container-opaque)); border-radius:12px; box-shadow:0 22px 64px rgba(10,20,30,0.08); border:1px solid rgba(0,0,0,0.08); position:relative;}
+/* subtle accent bars on left and right edges of the main container */
+.container::before, .container::after{content:'';position:absolute;top:8px;bottom:8px;width:6px;border-radius:6px;pointer-events:none;}
+.container::before{left:-8px;background:linear-gradient(180deg, rgba(19,127,58,0.16), rgba(19,127,58,0.06));}
+.container::after{right:-8px;background:linear-gradient(180deg, rgba(19,127,58,0.16), rgba(19,127,58,0.06));}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;background:linear-gradient(180deg,var(--light),#f6fbf6);border-bottom:1px solid rgba(0,0,0,0.06);backdrop-filter:blur(6px)}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;background:linear-gradient(180deg, rgba(233,246,236,0.85), rgba(246,251,246,0.80));border-bottom:1px solid rgba(0,0,0,0.06);backdrop-filter:blur(6px)}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{height:48px}
+.brand h1{font-size:20px;margin:0;color:var(--green);letter-spacing:0.3px}
+.brand h1{font-family:var(--font-display);letter-spacing:1px;font-weight:400}
+.controls{display:flex;align-items:center;gap:10px}
+.controls input{padding:10px 12px;border:1px solid #e6e6e6;border-radius:8px;width:300px;box-shadow:inset 0 1px 2px rgba(0,0,0,0.03);font-family:Inter, var(--font-ui)}
+.controls button{padding:8px 12px;border-radius:8px;border:0;background:var(--green);color:white;box-shadow:0 6px 18px rgba(19,127,58,0.08);font-family:var(--font-ui);letter-spacing:0.6px}
+.hidden{display:none}
+.container{max-width:1180px;margin:0 auto;padding:20px}
+main{padding:28px 0}
+/* spacing between hero container and featured players */
+.hero + .container{margin-top:28px}
+.container.hero-large{padding:48px 24px}
+@media (min-width:900px){
+  .hero + .container{margin-top:48px}
+  .container.hero-large{padding:64px 28px}
+}
+#playerList{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.brand, header, .topbar, .controls, .container, .player-card, .modal, input, button, textarea, select, a, p, h1, h2, h3, h4, h5, h6, label, .bank-item, .side-bank, .player-view { font-family: var(--font-ui); }
+.brand h1, .player-card .info .name, h1, h2, h3, h4, h5, h6 { font-family: var(--font-display); }
+.player-card{display:flex;gap:14px;padding:14px;border-radius:10px;align-items:center;background:white;box-shadow:0 14px 36px rgba(12,18,20,0.08);transition:transform .16s ease,box-shadow .16s ease; border:1px solid rgba(0,0,0,0.10);font-family:Inter, var(--font-ui)}
+.player-card:hover{transform:translateY(-6px);box-shadow:0 28px 72px rgba(12,18,20,0.12); border-color:rgba(0,0,0,0.16)}
+.player-card .thumb{width:96px;height:96px;object-fit:cover;border-radius:8px}
+.player-card .info .name{margin:0;font-weight:700;font-family:var(--font-display);letter-spacing:0.8px}
+
+/* small progress bar on player cards */
+.card-progress{display:flex;align-items:center;gap:8px;margin-top:8px}
+.cp-bar{flex:1;height:8px;border-radius:6px;background:#f0f0f0;overflow:hidden}
+.cp-fill{height:100%;width:0;background:linear-gradient(90deg,var(--green),#0b6b3a);transition:width .7s cubic-bezier(.2,.8,.2,1);box-shadow:inset 0 -6px 18px rgba(0,0,0,0.06)}
+.cp-pct{min-width:44px;text-align:right;font-size:12px;color:var(--muted);font-family:var(--font-ui);font-weight:700}
+
+@media (max-width:520px){
+  .cp-pct{min-width:36px;font-size:11px}
+}
+
+.img-canvas{width:100%;height:520px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#fff,#fbfbfb);position:relative;overflow:hidden;border:1px solid rgba(0,0,0,0.04);box-shadow:inset 0 2px 8px rgba(0,0,0,0.02)}
+.img-canvas img{max-width:100%;max-height:100%}
+.img-canvas img{width:auto;height:100%;display:block;margin:0 auto}
+
+.tag-bank{margin-top:12px;border-top:1px solid #e6e6e6;padding-top:8px}
+.bank-list{display:flex;flex-wrap:wrap;gap:6px}
+.bank-item{background:#fbfbfb;padding:8px 12px;border-radius:8px;border:1px solid #f0f0f0;cursor:grab;display:flex;align-items:center;justify-content:space-between}
+.bank-item:active{cursor:grabbing}
+
+.right button#saveChangesBtn{background:#0b5b2b}
+.right button#clearTagsBtn{background:#7a1b1b}
+.right button{color:white}
+.tag { 
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* position via transform to avoid layout thrash */
+  background: rgba(12,12,12,0.72); /* dark translucent */
+  color: var(--green); /* green text */
+  padding: 6px 10px;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  white-space: nowrap;
+  font-weight: 400; /* thinner font */
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  pointer-events: auto;
+  user-select: none;
+  touch-action: none;
+  will-change: transform, opacity;
+  transform: translate3d(0,0,0);
+  transition: transform 0.06s linear, opacity 0.12s ease;
+  z-index: 10;
+  border: 1px solid rgba(23,120,60,0.14);
+  backdrop-filter: blur(4px);
+}
+.tag.editing{outline:2px solid #ffc107}
+/* allow pointer-based dragging without browser touch behavior interfering */
+.tag{touch-action:none}
+
+.tag, .bank-item{will-change:transform,opacity;user-select:none}
+
+.profile-setup{display:flex;gap:24px}
+.profile-setup .left{flex:1}
+.profile-setup .right{flex:1}
+.profile-setup input,.profile-setup textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #eaeaea;margin-bottom:10px;box-shadow:inset 0 1px 2px rgba(0,0,0,0.02)}
+
+.image-area{display:flex;gap:16px;align-items:flex-start}
+.side-bank{width:100%;background:white;border:1px solid rgba(0,0,0,0.10);padding:18px;border-radius:10px;height:520px;overflow:auto;box-shadow:0 14px 36px rgba(10,20,30,0.08)}
+.side-bank h4{font-size:16px;margin:0 0 8px 0}
+.side-bank h4{margin:0 0 8px 0}
+.side-bank-list{display:flex;flex-direction:column;gap:8px}
+.side-bank .bank-item{background:#fafafa;padding:8px;border-radius:6px;border:1px solid #ddd;cursor:grab}
+.side-bank .bank-item:active{cursor:grabbing}
+.side-bank .bank-item::after{content:'';display:block}
+
+@media (max-width:900px){
+  .image-area{flex-direction:column}
+  .side-bank{width:100%;height:auto}
+}
+
+/* Equipment two-column layout: left image, right bank */
+.equipment-layout{display:flex;gap:20px;align-items:flex-start}
+.equipment-layout .equip-left{flex:1 1 60%}
+.equipment-layout .equip-right{flex:0 0 40%;min-width:260px;max-width:520px}
+.equipment-layout .equip-left .img-canvas{height:520px}
+.equipment-layout .equip-right .side-bank{height:520px}
+
+@media (max-width:1000px){
+  .equipment-layout{flex-direction:column}
+  .equipment-layout .equip-right{flex:1 1 auto; max-width:none}
+  .equipment-layout .equip-left .img-canvas{height:360px}
+  .equipment-layout .equip-right .side-bank{height:auto}
+}
+
+.tabs{display:flex;gap:8px;margin:16px 0}
+.tabs button{padding:8px 14px;border-radius:8px;border:1px solid #eef2ee;background:white;cursor:pointer;transition:all .12s ease;font-family:var(--font-ui);letter-spacing:0.6px}
+.tabs button:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(12,18,20,0.04)}
+.tabs button.active{background:var(--green);color:white;border-color:var(--green);box-shadow:0 12px 32px rgba(19,127,58,0.08)}
+
+.modal{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(4,8,12,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;animation:fadeIn .12s ease}
+.modal .card{background:linear-gradient(180deg,#ffffff 0%,#fbfbfb 100%);padding:20px;border-radius:12px;width:520px;max-width:calc(100% - 40px);pointer-events:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 26px 80px rgba(10,20,30,0.14); border:1px solid rgba(0,0,0,0.08);font-family:Inter, var(--font-ui);}
+
+/* Modal form layout: stack labels and inputs vertically with consistent spacing */
+.modal .card h3{margin:0 0 6px 0;font-size:18px}
+.modal .card label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+.modal .card input, .modal .card textarea, .modal .card select{width:100%;padding:12px 14px;border-radius:8px;border:1px solid #eef2ee;background:#fff;font-size:14px;box-shadow:inset 0 2px 6px rgba(0,0,0,0.03);} 
+.modal .card textarea{min-height:96px;resize:vertical}
+.modal .card .hint{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* Actions row */
+.modal .card .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
+.modal .card .actions .btn{padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-weight:700;font-family:var(--font-ui);letter-spacing:0.6px}
+.modal .card .actions .btn.primary{background:var(--green);color:white}
+.modal .card .actions .btn.ghost{background:transparent;border:1px solid #e6e6e6;color:#333}
+
+/* Donation calculator inside donate modal */
+.donation-calculator{display:flex;flex-direction:column;gap:8px}
+.donation-calculator input[type="number"]{padding:10px;border-radius:8px;border:1px solid #eaeaea;font-size:16px}
+.calc-results{background:#fff;padding:8px;border-radius:8px;border:1px solid #f0f0f0}
+.calc-row{display:flex;justify-content:space-between;padding:6px 4px;font-size:14px;color:#333}
+.calc-row.total{font-weight:800;font-size:16px;border-top:1px solid #eee;margin-top:6px;padding-top:8px}
+.calc-row .calc-total{color:var(--green)}
+
+@media (max-width:520px){
+  .modal .card{padding:14px}
+  .calc-row{font-size:13px}
+}
+
+/* Make modal buttons full-width on small screens */
+@media (max-width:520px){
+  .modal .card{width:100%;padding:16px}
+  .modal .card .actions{flex-direction:column;align-items:stretch}
+  .modal .card .actions .btn{width:100%}
+}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.donation-item{display:flex;justify-content:space-between;gap:8px;padding:12px;border-bottom:1px solid #f6f6f6}
+.donation-item div:first-child{font-weight:600}
+.hint{font-size:12px;color:var(--muted)}
+
+.dropdown{position:absolute;background:white;border:1px solid #ddd;padding:6px;border-radius:6px;display:none;z-index:50}
+.search-suggestion{padding:6px;cursor:pointer}
+.search-suggestion:hover{background:#f5f5f5}
+
+@media (max-width:700px){.profile-setup{flex-direction:column}.controls input{width:140px}}
+.image-wrap { position: relative; overflow: hidden; } /* parent of image and tags */
+.player-image { display:block; max-height:600px; max-width:100%; height:auto; margin:0 auto; }
+
+.tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: rgba(12,12,12,0.72);
+  color: var(--green);
+  padding: 6px 10px;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  white-space: nowrap;
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  pointer-events: auto;
+  user-select: none;
+  touch-action: none;
+  will-change: transform, opacity;
+  transform: translate3d(0,0,0);
+  transition: transform 0.06s linear, opacity 0.12s ease;
+  z-index: 10;
+  border: 1px solid rgba(23,120,60,0.14);
+  backdrop-filter: blur(4px);
+}
+
+/* ghost variation while dragging from bank */
+.tag.ghost{opacity:0.95; transform-origin:center center; pointer-events:none; filter:brightness(0.95);}
+
+/* Slightly smaller on donor view if needed */
+.player-view .tag { font-size: 12px; padding: 5px 8px; }
+
+/* make the tag bank items less jumpy during pointer follow */
+.tag-bank-item { touch-action: none; user-select: none; will-change: transform; }
+
+/* Donor player page: two-column layout */
+.player-view { display:flex; gap:20px; align-items:flex-start; }
+.player-view .pv-image { flex:1 1 50%; max-width:50%; background:#fff; border-radius:8px; overflow:hidden; display:flex; align-items:center; justify-content:center; border:1px solid rgba(0,0,0,0.04); box-shadow:0 10px 30px rgba(10,20,30,0.04)}
+.player-view .pv-image img{ width:100%; height:100%; object-fit:cover; display:block; background:linear-gradient(180deg,#fafafa,#fff); }
+.player-view .pv-image{ padding:12px; box-shadow:0 6px 18px rgba(10,20,30,0.06); }
+
+/* Reduce prominence of player name / details on donor page */
+.player-view h2{font-size:18px;margin-top:0;color:#222;font-weight:600}
+.player-view p{font-size:13px;color:#555;margin:6px 0 14px}
+.player-view h3{font-size:15px;margin:8px 0}
+
+/* Ensure Save Profile button matches other action buttons; hide any empty buttons near Save Changes */
+.profile-setup .right button#saveProfile{background:var(--green);color:white;border:0;padding:8px 10px;border-radius:6px}
+.profile-setup .right button:empty{display:none}
+
+/* Equipment progress bar */
+.equipment-row .progress{height:8px;background:#f0f0f0;border-radius:6px;overflow:hidden;margin-top:8px}
+.equipment-row .progress .progress-fill{height:100%;background:linear-gradient(90deg,var(--green),#0b6b3a);width:0%;transition:width .36s cubic-bezier(.2,.8,.2,1)}
+.equipment-row .progress .progress-fill.striped{background-image:repeating-linear-gradient(45deg, rgba(255,255,255,0.06) 0 6px, transparent 6px 12px), linear-gradient(90deg,var(--green),#0b6b3a);background-size:12px 12px, auto;animation:stripeMove 1.6s linear infinite}
+.equipment-row .progress .progress-fill:hover{ /* allow hover to reveal striping on completed fills */
+  background-image:repeating-linear-gradient(45deg, rgba(255,255,255,0.06) 0 6px, transparent 6px 12px), linear-gradient(90deg,var(--green),#0b6b3a);
+  background-size:12px 12px, auto;
+  animation:stripeMove 1.6s linear infinite;
+}
+.equipment-row .progress-text{font-size:12px;color:var(--muted);margin-top:6px}
+.equipment-row .pct-label{font-size:12px;color:var(--muted);margin-left:8px;min-width:36px;text-align:right}
+.equipment-row .meta-row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.player-view .pv-details { flex:1 1 50%; max-width:50%; }
+.player-view .equipment-list { background:transparent; border-radius:8px; padding:8px 0; }
+.player-view .equipment-row { padding:12px 8px; border-bottom:1px solid rgba(0,0,0,0.04); display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
+.player-view .equipment-row:hover{background:#fafafa; box-shadow: inset 0 1px 0 rgba(0,0,0,0.02)}
+
+@media (max-width:900px){
+  .player-view{flex-direction:column}
+  .player-view .pv-image, .player-view .pv-details{max-width:100%;width:100%}
+  .player-view .pv-image{height:auto}
+}
+
+@keyframes stripeMove{from{background-position:0 0, 0 0}to{background-position:24px 0, 0 0}}
+
+/* Overall player progress (above Equipment Needs on player page) */
+.player-overall-progress{margin:8px 0 18px 0;padding:8px;border-radius:8px;background:linear-gradient(180deg,#fff,#fbfbfb);border:1px solid rgba(0,0,0,0.04)}
+.player-overall-progress .opp-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.player-overall-progress .opp-values{font-weight:700;font-family:var(--font-ui)}
+.player-overall-progress .opp-pct{font-weight:700;color:var(--green);font-family:var(--font-ui)}
+.player-overall-progress .opp-bar{height:12px;background:#f0f0f0;border-radius:8px;overflow:hidden;margin-top:8px}
+.player-overall-progress .opp-fill{height:100%;width:0;background:linear-gradient(90deg,var(--green),#0b6b3a);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+
+/* bank item tooltip */
+.side-bank .bank-item{position:relative}
+.side-bank .bank-item .tooltip{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.75);color:white;padding:6px 8px;border-radius:6px;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s ease,transform .12s ease}
+.side-bank .bank-item:hover .tooltip{opacity:1;transform:translateY(-50%) translateX(0)}
+
+/* Toast / pulse */
+.toast{position:fixed;right:20px;bottom:20px;background:var(--green);color:white;padding:12px 16px;border-radius:10px;box-shadow:0 12px 40px rgba(19,127,58,0.12);transform-origin:center;animation:toastIn .28s cubic-bezier(.2,.9,.2,1)}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.toast.pulse{box-shadow:0 18px 56px rgba(19,127,58,0.14);animation:toastPulse 1.2s ease-in-out}
+@keyframes toastPulse{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+
+/* Allow disabling the textured background for accessibility/readability */
+body.texture-off{
+  background-image: none;
+  background-color: #f7faf7;
+}
+
+/* Texture toggle button active appearance (in topbar) */
+#btnTextureToggle[aria-pressed="true"]{background:var(--green);color:#fff}
+
+.donate-breakdown.card { padding: 0.75rem; margin: 0.75rem 0; }
+.db-row { display:flex; justify-content:space-between; padding:0.35rem 0; color:var(--muted); }
+.donate-footer { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:1rem; }
+.donate-actions { display:flex; gap:0.5rem; }
+.donate-total-wrap { text-align:right; min-width:160px; }
+.donate-total { font-weight:700; font-size:1.05rem; }
+.donate-fees { color:var(--muted); font-size:0.95rem; }
+
+

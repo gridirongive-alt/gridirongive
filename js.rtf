@@ -1,0 +1,970 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fnil\fcharset0 Menlo-Regular;}
+{\colortbl;\red255\green255\blue255;\red89\green138\blue67;\red24\green24\blue24;\red193\green193\blue193;
+\red70\green137\blue204;\red212\green214\blue154;\red202\green202\blue202;\red140\green211\blue254;\red167\green197\blue152;
+\red66\green179\blue255;\red183\green111\blue179;\red194\green126\blue101;\red67\green192\blue160;\red205\green173\blue106;
+}
+{\*\expandedcolortbl;;\cssrgb\c41569\c60000\c33333;\cssrgb\c12157\c12157\c12157;\cssrgb\c80000\c80000\c80000;
+\cssrgb\c33725\c61176\c83922;\cssrgb\c86275\c86275\c66667;\cssrgb\c83137\c83137\c83137;\cssrgb\c61176\c86275\c99608;\cssrgb\c70980\c80784\c65882;
+\cssrgb\c30980\c75686\c100000;\cssrgb\c77255\c52549\c75294;\cssrgb\c80784\c56863\c47059;\cssrgb\c30588\c78824\c69020;\cssrgb\c84314\c72941\c49020;
+}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\deftab720
+\pard\pardeftab720\partightenfactor0
+
+\f0\fs24 \cf2 \cb3 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 // Simple frontend prototype for Gridiron Give\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 // Stores data in localStorage for players, tags, donations\cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 s\cf4 \strokec4  \cf5 \strokec5 =>\cf4 \strokec4  \cf8 \strokec8 document\cf4 \strokec4 .\cf6 \strokec6 querySelector\cf4 \strokec4 (\cf8 \strokec8 s\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf6 \strokec6 qsa\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 s\cf4 \strokec4  \cf5 \strokec5 =>\cf4 \strokec4  \cf8 \strokec8 document\cf4 \strokec4 .\cf6 \strokec6 querySelectorAll\cf4 \strokec4 (\cf8 \strokec8 s\cf4 \strokec4 );\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 // Helpers\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf6 \strokec6 uid\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  () \cf5 \strokec5 =>\cf4 \strokec4  \cf8 \strokec8 Date\cf4 \strokec4 .\cf6 \strokec6 now\cf4 \strokec4 ().\cf6 \strokec6 toString\cf4 \strokec4 (\cf9 \strokec9 36\cf4 \strokec4 ) \cf7 \strokec7 +\cf4 \strokec4  \cf8 \strokec8 Math\cf4 \strokec4 .\cf6 \strokec6 random\cf4 \strokec4 ().\cf6 \strokec6 toString\cf4 \strokec4 (\cf9 \strokec9 36\cf4 \strokec4 ).\cf6 \strokec6 slice\cf4 \strokec4 (\cf9 \strokec9 2\cf4 \strokec4 ,\cf9 \strokec9 8\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 storage\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf6 \strokec6 get\cf4 \strokec4 (\cf8 \strokec8 key\cf4 \strokec4 )\{ \cf11 \strokec11 return\cf4 \strokec4  \cf10 \strokec10 JSON\cf4 \strokec4 .\cf6 \strokec6 parse\cf4 \strokec4 (\cf8 \strokec8 localStorage\cf4 \strokec4 .\cf6 \strokec6 getItem\cf4 \strokec4 (\cf8 \strokec8 key\cf4 \strokec4 ) \cf7 \strokec7 ||\cf4 \strokec4  \cf12 \strokec12 '[]'\cf4 \strokec4 ); \},\cb1 \
+\cb3   \cf6 \strokec6 set\cf4 \strokec4 (\cf8 \strokec8 key\cf4 \strokec4 , \cf8 \strokec8 val\cf4 \strokec4 )\{ \cf8 \strokec8 localStorage\cf4 \strokec4 .\cf6 \strokec6 setItem\cf4 \strokec4 (\cf8 \strokec8 key\cf4 \strokec4 , \cf10 \strokec10 JSON\cf4 \strokec4 .\cf6 \strokec6 stringify\cf4 \strokec4 (\cf8 \strokec8 val\cf4 \strokec4 )); \}\cb1 \
+\cb3 \};\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 // Data shapes in localStorage:\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 // players: [\{id, firstName,lastName,email,hometown,team,password,description,photoDataUrl,tags: [\{id,x,y,name,price,raised\}] ,donations: []\}]\cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 let\cf4 \strokec4  \cf8 \strokec8 currentUserId\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf5 \strokec5 null\cf4 \strokec4 ; \cf2 \strokec2 // logged-in player id\cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 // UI refs\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 searchInput\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#searchInput'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 searchDropdown\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#searchDropdown'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 playerList\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#playerList'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 btnRegister\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#btnRegister'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 btnLogin\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#btnLogin'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 btnDashboard\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#btnDashboard'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 main\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#main'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 home\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#home'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 dashboard\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#dashboard'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 playerPage\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#playerPage'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 modal\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#modal'\cf4 \strokec4 );\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 // Dashboard refs\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 imgUpload\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#imgUpload'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 imgCanvas\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#imgCanvas'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 addTagBtn\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#addTagBtn'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 saveProfileBtn\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#saveProfile'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 saveChangesBtn\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#saveChangesBtn'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 clearTagsBtn\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#clearTagsBtn'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 firstNameInput\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#firstName'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 lastNameInput\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#lastName'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 emailInput\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#email'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 hometownInput\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#hometown'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 teamInput\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#team'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 descriptionInput\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#description'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 tabs\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qsa\cf4 \strokec4 (\cf12 \strokec12 '.tabs button'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 tabProfile\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#tabProfile'\cf4 \strokec4 ); \cf2 \strokec2 // equipment pane (was profile & tags)\cf4 \cb1 \strokec4 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 tabDonations\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#tabDonations'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 tabProfileInfo\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#tabProfileInfo'\cf4 \strokec4 ); \cf2 \strokec2 // new Profile pane\cf4 \cb1 \strokec4 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 donationSummary\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#donationSummary'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 withdrawBtn\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#withdrawBtn'\cf4 \strokec4 );\cb1 \
+\
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 init\cf4 \strokec4 ()\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf2 \strokec2 // Seed a test player for quick testing if none exist\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 players\cf4 \strokec4 .\cf8 \strokec8 length\cf4 \strokec4  \cf7 \strokec7 ===\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4 )\{\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 test\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \{ \cf8 \strokec8 id:\cf4 \strokec4  \cf12 \strokec12 'player_test_1'\cf4 \strokec4 , \cf8 \strokec8 firstName:\cf4 \strokec4  \cf12 \strokec12 'Aplayer'\cf4 \strokec4 , \cf8 \strokec8 lastName:\cf4 \strokec4  \cf12 \strokec12 'Test'\cf4 \strokec4 , \cf8 \strokec8 email:\cf4 \strokec4  \cf12 \strokec12 'aplayer@example.com'\cf4 \strokec4 , \cf8 \strokec8 hometown:\cf4 \strokec4  \cf12 \strokec12 'Hometown, ST'\cf4 \strokec4 , \cf8 \strokec8 team:\cf4 \strokec4  \cf12 \strokec12 'Testers'\cf4 \strokec4 , \cf8 \strokec8 password:\cf4 \strokec4  \cf12 \strokec12 'test'\cf4 \strokec4 , \cf8 \strokec8 description:\cf4 \strokec4  \cf12 \strokec12 'Test player for image upload and tags.'\cf4 \strokec4 , \cf8 \strokec8 photoDataUrl:\cf4 \strokec4  \cf12 \strokec12 ''\cf4 \strokec4 , \cf8 \strokec8 tags:\cf4 \strokec4  [], \cf8 \strokec8 donations:\cf4 \strokec4  [] \};\cb1 \
+\cb3     \cf8 \strokec8 players\cf4 \strokec4 .\cf6 \strokec6 push\cf4 \strokec4 (\cf8 \strokec8 test\cf4 \strokec4 ); \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 set\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 , \cf8 \strokec8 players\cf4 \strokec4 ); \cf8 \strokec8 currentUserId\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 test\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4 ; \cf8 \strokec8 btnDashboard\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 remove\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 );\cb1 \
+\cb3     \cf6 \strokec6 showToast\cf4 \strokec4 (\cf12 \strokec12 'Test player created and logged in (Aplayer).'\cf4 \strokec4 );\cb1 \
+\cb3   \} \cf11 \strokec11 else\cf4 \strokec4  \{\cb1 \
+\cb3     \cf2 \strokec2 // if there is at least one player, do not auto-login; keep currentUserId null\cf4 \cb1 \strokec4 \
+\cb3   \}\cb1 \
+\cb3   \cf6 \strokec6 renderPlayerList\cf4 \strokec4 ();\cb1 \
+\cb3   \cf6 \strokec6 attachEvents\cf4 \strokec4 ();\cb1 \
+\cb3   \cf2 \strokec2 // ensure bank items have tooltips (covers static and future dynamic items)\cf4 \cb1 \strokec4 \
+\cb3   \cf6 \strokec6 ensureBankTooltips\cf4 \strokec4 ();\cb1 \
+\cb3   \cf2 \strokec2 // initialize texture toggle state\cf4 \cb1 \strokec4 \
+\cb3   \cf6 \strokec6 restoreTexturePref\cf4 \strokec4 ();\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 attachEvents\cf4 \strokec4 ()\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf8 \strokec8 btnRegister\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 showRegisterModal\cf4 \strokec4 );\cb1 \
+\cb3   \cf8 \strokec8 btnLogin\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 showLoginModal\cf4 \strokec4 );\cb1 \
+\cb3   \cf8 \strokec8 btnDashboard\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 openDashboard\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 homeLink\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#homeLink'\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 homeLink\cf4 \strokec4 ) \cf8 \strokec8 homeLink\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , (\cf8 \strokec8 e\cf4 \strokec4 )\cf5 \strokec5 =>\cf4 \strokec4 \{ \cf8 \strokec8 e\cf4 \strokec4 .\cf6 \strokec6 preventDefault\cf4 \strokec4 (); \cf8 \strokec8 home\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 remove\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 ); \cf8 \strokec8 dashboard\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 add\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 ); \cf8 \strokec8 playerPage\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 add\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 ); \});\cb1 \
+\
+\cb3   \cf8 \strokec8 searchInput\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'input'\cf4 \strokec4 , \cf8 \strokec8 onSearchInput\cf4 \strokec4 );\cb1 \
+\cb3   \cf8 \strokec8 searchInput\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'keydown'\cf4 \strokec4 , \cf8 \strokec8 e\cf4 \strokec4  \cf5 \strokec5 =>\cf4 \strokec4  \{ \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 e\cf4 \strokec4 .\cf8 \strokec8 key\cf7 \strokec7 ===\cf12 \strokec12 'Enter'\cf4 \strokec4 ) \cf6 \strokec6 doSearch\cf4 \strokec4 (\cf8 \strokec8 searchInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 ); \});\cb1 \
+\cb3   \cf2 \strokec2 // mirror home search (centered on hero) to the main search behavior\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 homeSearch\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#homeSearch'\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 homeSearch\cf4 \strokec4 )\{\cb1 \
+\cb3     \cf8 \strokec8 homeSearch\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'input'\cf4 \strokec4 , \cf8 \strokec8 e\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3       \cf8 \strokec8 searchInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 e\cf4 \strokec4 .\cf8 \strokec8 target\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 ;\cb1 \
+\cb3       \cf6 \strokec6 onSearchInput\cf4 \strokec4 ();\cb1 \
+\cb3     \});\cb1 \
+\cb3     \cf8 \strokec8 homeSearch\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'keydown'\cf4 \strokec4 , \cf8 \strokec8 e\cf5 \strokec5 =>\cf4 \strokec4 \{ \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 e\cf4 \strokec4 .\cf8 \strokec8 key\cf7 \strokec7 ===\cf12 \strokec12 'Enter'\cf4 \strokec4 ) \cf6 \strokec6 doSearch\cf4 \strokec4 (\cf8 \strokec8 homeSearch\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 ); \});\cb1 \
+\cb3   \}\cb1 \
+\
+\cb3   \cf8 \strokec8 imgUpload\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'change'\cf4 \strokec4 , \cf8 \strokec8 onImageSelected\cf4 \strokec4 );\cb1 \
+\cb3   \cf2 \strokec2 // Tagging via floating tags is disabled; equipment is managed via the side bank only.\cf4 \cb1 \strokec4 \
+\cb3   \cf2 \strokec2 // Keep the Add Tag button visible but show an informational modal if clicked.\cf4 \cb1 \strokec4 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 addTagBtn\cf4 \strokec4 ) \cf8 \strokec8 addTagBtn\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , ()\cf5 \strokec5 =>\cf4 \strokec4  \cf6 \strokec6 showModal\cf4 \strokec4 (\cf12 \strokec12 `<div class="card"><h3>Tags Disabled</h3><p class="hint">Floating tags on the image have been removed. Manage equipment and prices using the Equipment Bank on the left, then click "Save Changes" to publish.</p><div class="actions"><button id="closeModal" class="btn primary">Close</button></div></div>`\cf4 \strokec4 ));\cb1 \
+\cb3   \cf8 \strokec8 saveProfileBtn\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 saveProfile\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 saveChangesBtn\cf4 \strokec4 ) \cf8 \strokec8 saveChangesBtn\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 saveAllChanges\cf4 \strokec4 );\cb1 \
+\cb3   \cf2 \strokec2 // left-side save button (on Equipment left column) if present\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 saveChangesLeft\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#saveChangesLeft'\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 saveChangesLeft\cf4 \strokec4 ) \cf8 \strokec8 saveChangesLeft\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 saveAllChanges\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 clearTagsBtn\cf4 \strokec4 ) \cf8 \strokec8 clearTagsBtn\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 clearAllTags\cf4 \strokec4 );\cb1 \
+\cb3   \cf8 \strokec8 withdrawBtn\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , ()\cf5 \strokec5 =>\cf4 \strokec4  \cf6 \strokec6 alert\cf4 \strokec4 (\cf12 \strokec12 'Withdraw simulated. In production, connect payouts API.'\cf4 \strokec4 ));\cb1 \
+\
+\cb3   \cf8 \strokec8 tabs\cf4 \strokec4 .\cf6 \strokec6 forEach\cf4 \strokec4 (\cf8 \strokec8 b\cf5 \strokec5 =>\cf4 \strokec4  \cf8 \strokec8 b\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 e\cf5 \strokec5 =>\cf4 \strokec4  \cf6 \strokec6 switchTab\cf4 \strokec4 (\cf8 \strokec8 e\cf4 \strokec4 .\cf8 \strokec8 target\cf4 \strokec4 .\cf8 \strokec8 dataset\cf4 \strokec4 .\cf8 \strokec8 tab\cf4 \strokec4 )));\cb1 \
+\
+\cb3   \cf2 \strokec2 // texture toggle wiring (topbar button)\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 btnTexture\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#btnTextureToggle'\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 btnTexture\cf4 \strokec4 )\{\cb1 \
+\cb3     \cf8 \strokec8 btnTexture\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , ()\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3       \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 pressed\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 btnTexture\cf4 \strokec4 .\cf6 \strokec6 getAttribute\cf4 \strokec4 (\cf12 \strokec12 'aria-pressed'\cf4 \strokec4 ) \cf7 \strokec7 ===\cf4 \strokec4  \cf12 \strokec12 'true'\cf4 \strokec4 ;\cb1 \
+\cb3       \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 next\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf7 \strokec7 !\cf8 \strokec8 pressed\cf4 \strokec4 ;\cb1 \
+\cb3       \cf8 \strokec8 btnTexture\cf4 \strokec4 .\cf6 \strokec6 setAttribute\cf4 \strokec4 (\cf12 \strokec12 'aria-pressed'\cf4 \strokec4 , \cf8 \strokec8 next\cf4 \strokec4  \cf7 \strokec7 ?\cf4 \strokec4  \cf12 \strokec12 'true'\cf4 \strokec4  \cf7 \strokec7 :\cf4 \strokec4  \cf12 \strokec12 'false'\cf4 \strokec4 );\cb1 \
+\cb3       \cf8 \strokec8 document\cf4 \strokec4 .\cf8 \strokec8 body\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 toggle\cf4 \strokec4 (\cf12 \strokec12 'texture-off'\cf4 \strokec4 , \cf7 \strokec7 !\cf8 \strokec8 next\cf4 \strokec4 );\cb1 \
+\cb3       \cf2 \strokec2 // Persist preference (true means texture ON)\cf4 \cb1 \strokec4 \
+\cb3       \cf8 \strokec8 localStorage\cf4 \strokec4 .\cf6 \strokec6 setItem\cf4 \strokec4 (\cf12 \strokec12 'textureOn'\cf4 \strokec4 , \cf10 \strokec10 JSON\cf4 \strokec4 .\cf6 \strokec6 stringify\cf4 \strokec4 (\cf8 \strokec8 next\cf4 \strokec4 ));\cb1 \
+\cb3     \});\cb1 \
+\cb3   \}\cb1 \
+\
+\cb3   \cf8 \strokec8 document\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 e\cf4 \strokec4  \cf5 \strokec5 =>\cf4 \strokec4  \{\cb1 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4 (\cf7 \strokec7 !\cf8 \strokec8 searchDropdown\cf4 \strokec4 .\cf6 \strokec6 contains\cf4 \strokec4 (\cf8 \strokec8 e\cf4 \strokec4 .\cf8 \strokec8 target\cf4 \strokec4 ) \cf7 \strokec7 &&\cf4 \strokec4  \cf8 \strokec8 e\cf4 \strokec4 .\cf8 \strokec8 target\cf4 \strokec4  \cf7 \strokec7 !==\cf4 \strokec4  \cf8 \strokec8 searchInput\cf4 \strokec4 ) \cf8 \strokec8 searchDropdown\cf4 \strokec4 .\cf8 \strokec8 style\cf4 \strokec4 .\cf8 \strokec8 display\cf7 \strokec7 =\cf12 \strokec12 'none'\cf4 \strokec4 ;\cb1 \
+\cb3   \});\cb1 \
+\
+\cb3   \cf2 \strokec2 // Close modal when clicking outside the card (overlay) or pressing Escape\cf4 \cb1 \strokec4 \
+\cb3   \cf8 \strokec8 modal\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 e\cf4 \strokec4  \cf5 \strokec5 =>\cf4 \strokec4  \{\cb1 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 e\cf4 \strokec4 .\cf8 \strokec8 target\cf4 \strokec4  \cf7 \strokec7 ===\cf4 \strokec4  \cf8 \strokec8 modal\cf4 \strokec4 ) \cf6 \strokec6 closeModal\cf4 \strokec4 ();\cb1 \
+\cb3   \});\cb1 \
+\cb3   \cf8 \strokec8 document\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'keydown'\cf4 \strokec4 , \cf8 \strokec8 e\cf4 \strokec4  \cf5 \strokec5 =>\cf4 \strokec4  \{\cb1 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 e\cf4 \strokec4 .\cf8 \strokec8 key\cf4 \strokec4  \cf7 \strokec7 ===\cf4 \strokec4  \cf12 \strokec12 'Escape'\cf4 \strokec4 ) \cf6 \strokec6 closeModal\cf4 \strokec4 ();\cb1 \
+\cb3   \});\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 // --- Registration/Login Modals (simple)\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 showRegisterModal\cf4 \strokec4 ()\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf6 \strokec6 showModal\cf4 \strokec4 (\cf12 \strokec12 `<div class="card"><h3>Register Player</h3>\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf12 \cb3 \strokec12     <div><label for="rFirst">First name</label><input id="rFirst" /></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div><label for="rLast">Last name</label><input id="rLast" /></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div><label for="rEmail">Email</label><input id="rEmail" type="email" /></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div><label for="rTown">Home town</label><input id="rTown" /></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div><label for="rTeam">Team</label><input id="rTeam" /></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div><label for="rPass">Password</label><input id="rPass" type="password" /></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div class="actions"><button id="closeModal" class="btn ghost">Cancel</button><button id="doRegister" class="btn primary">Create account</button></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12   </div>`\cf4 \strokec4 );\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#doRegister'\cf4 \strokec4 ).\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , ()\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 p\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \{\cf8 \strokec8 id:\cf6 \strokec6 uid\cf4 \strokec4 (), \cf8 \strokec8 firstName:\cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#rFirst'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 (), \cf8 \strokec8 lastName:\cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#rLast'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 (), \cf8 \strokec8 email:\cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#rEmail'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 (), \cf8 \strokec8 hometown:\cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#rTown'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 (), \cf8 \strokec8 team:\cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#rTeam'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 (), \cf8 \strokec8 password:\cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#rPass'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 , \cf8 \strokec8 description:\cf12 \strokec12 ''\cf4 \strokec4 , \cf8 \strokec8 photoDataUrl:\cf12 \strokec12 ''\cf4 \strokec4 , \cf8 \strokec8 tags:\cf4 \strokec4 [], \cf8 \strokec8 donations:\cf4 \strokec4 [] \};\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 );\cb1 \
+\cb3     \cf8 \strokec8 players\cf4 \strokec4 .\cf6 \strokec6 push\cf4 \strokec4 (\cf8 \strokec8 p\cf4 \strokec4 ); \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 set\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 , \cf8 \strokec8 players\cf4 \strokec4 );\cb1 \
+\cb3     \cf6 \strokec6 closeModal\cf4 \strokec4 ();\cb1 \
+\cb3     \cf8 \strokec8 currentUserId\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4 ; \cf8 \strokec8 btnDashboard\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 remove\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 ); \cf6 \strokec6 showToast\cf4 \strokec4 (\cf12 \strokec12 'Account created and logged in.'\cf4 \strokec4 ); \cf6 \strokec6 openDashboard\cf4 \strokec4 ();\cb1 \
+\cb3     \cf6 \strokec6 populateProfileForm\cf4 \strokec4 (\cf8 \strokec8 p\cf4 \strokec4 );\cb1 \
+\cb3   \});\cb1 \
+\
+\cb3   \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#closeModal'\cf4 \strokec4 ).\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 closeModal\cf4 \strokec4 );\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 showLoginModal\cf4 \strokec4 ()\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf6 \strokec6 showModal\cf4 \strokec4 (\cf12 \strokec12 `<div class="card"><h3>Login</h3>\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf12 \cb3 \strokec12     <div><label for="lEmail">Email</label><input id="lEmail" type="email" /></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div><label for="lPass">Password</label><input id="lPass" type="password" /></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div class="actions"><button id="closeModal" class="btn ghost">Cancel</button><button id="doLogin" class="btn primary">Login</button></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12   </div>`\cf4 \strokec4 );\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#doLogin'\cf4 \strokec4 ).\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , ()\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 user\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 players\cf4 \strokec4 .\cf6 \strokec6 find\cf4 \strokec4 (\cf8 \strokec8 p\cf5 \strokec5 =>\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 email\cf7 \strokec7 ===\cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#lEmail'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 () \cf7 \strokec7 &&\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 password\cf7 \strokec7 ===\cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#lPass'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 );\cb1 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4 (\cf7 \strokec7 !\cf8 \strokec8 user\cf4 \strokec4 )\{ \cf6 \strokec6 alert\cf4 \strokec4 (\cf12 \strokec12 'Invalid credentials'\cf4 \strokec4 ); \cf11 \strokec11 return\cf4 \strokec4 ; \}\cb1 \
+\cb3     \cf8 \strokec8 currentUserId\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 user\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4 ; \cf8 \strokec8 btnDashboard\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 remove\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 ); \cf6 \strokec6 closeModal\cf4 \strokec4 (); \cf6 \strokec6 openDashboard\cf4 \strokec4 (); \cf6 \strokec6 populateProfileForm\cf4 \strokec4 (\cf8 \strokec8 user\cf4 \strokec4 );\cb1 \
+\cb3   \});\cb1 \
+\cb3   \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#closeModal'\cf4 \strokec4 ).\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 closeModal\cf4 \strokec4 );\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 doSearch\cf4 \strokec4 (\cf8 \strokec8 q\cf4 \strokec4 )\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 results\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 players\cf4 \strokec4 .\cf6 \strokec6 filter\cf4 \strokec4 (\cf8 \strokec8 p\cf5 \strokec5 =>\cf4 \strokec4  (\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 firstName\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf12 \strokec12 ' '\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 lastName\cf4 \strokec4 ).\cf6 \strokec6 toLowerCase\cf4 \strokec4 ().\cf6 \strokec6 includes\cf4 \strokec4 (\cf8 \strokec8 q\cf4 \strokec4 .\cf6 \strokec6 toLowerCase\cf4 \strokec4 ()));\cb1 \
+\cb3   \cf6 \strokec6 renderPlayerList\cf4 \strokec4 (\cf8 \strokec8 results\cf4 \strokec4 );\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 onSearchInput\cf4 \strokec4 ()\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 q\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 searchInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 ();\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf7 \strokec7 !\cf8 \strokec8 q\cf4 \strokec4 )\{ \cf8 \strokec8 searchDropdown\cf4 \strokec4 .\cf8 \strokec8 style\cf4 \strokec4 .\cf8 \strokec8 display\cf7 \strokec7 =\cf12 \strokec12 'none'\cf4 \strokec4 ; \cf11 \strokec11 return\cf4 \strokec4 ; \}\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 matches\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 players\cf4 \strokec4 .\cf6 \strokec6 filter\cf4 \strokec4 (\cf8 \strokec8 p\cf5 \strokec5 =>\cf4 \strokec4  (\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 firstName\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf12 \strokec12 ' '\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 lastName\cf4 \strokec4 ).\cf6 \strokec6 toLowerCase\cf4 \strokec4 ().\cf6 \strokec6 includes\cf4 \strokec4 (\cf8 \strokec8 q\cf4 \strokec4 .\cf6 \strokec6 toLowerCase\cf4 \strokec4 ())).\cf6 \strokec6 slice\cf4 \strokec4 (\cf9 \strokec9 0\cf4 \strokec4 ,\cf9 \strokec9 6\cf4 \strokec4 );\cb1 \
+\cb3   \cf8 \strokec8 searchDropdown\cf4 \strokec4 .\cf8 \strokec8 innerHTML\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 ''\cf4 \strokec4 ;\cb1 \
+\cb3   \cf8 \strokec8 matches\cf4 \strokec4 .\cf6 \strokec6 forEach\cf4 \strokec4 (\cf8 \strokec8 p\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 el\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 document\cf4 \strokec4 .\cf6 \strokec6 createElement\cf4 \strokec4 (\cf12 \strokec12 'div'\cf4 \strokec4 ); \cf8 \strokec8 el\cf4 \strokec4 .\cf8 \strokec8 className\cf7 \strokec7 =\cf12 \strokec12 'search-suggestion'\cf4 \strokec4 ; \cf8 \strokec8 el\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 `\cf5 \strokec5 $\{\cf8 \strokec8 p\cf7 \strokec7 .\cf8 \strokec8 firstName\cf5 \strokec5 \}\cf12 \strokec12  \cf5 \strokec5 $\{\cf8 \strokec8 p\cf7 \strokec7 .\cf8 \strokec8 lastName\cf5 \strokec5 \}\cf12 \strokec12  \'97 \cf5 \strokec5 $\{\cf8 \strokec8 p\cf7 \strokec7 .\cf8 \strokec8 team\cf7 \strokec7  || \cf12 \strokec12 ''\cf5 \strokec5 \}\cf12 \strokec12 `\cf4 \strokec4 ;\cb1 \
+\cb3     \cf8 \strokec8 el\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , ()\cf5 \strokec5 =>\cf4 \strokec4 \{ \cf8 \strokec8 searchDropdown\cf4 \strokec4 .\cf8 \strokec8 style\cf4 \strokec4 .\cf8 \strokec8 display\cf7 \strokec7 =\cf12 \strokec12 'none'\cf4 \strokec4 ; \cf6 \strokec6 openPlayerPage\cf4 \strokec4 (\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4 ); \});\cb1 \
+\cb3     \cf8 \strokec8 searchDropdown\cf4 \strokec4 .\cf6 \strokec6 appendChild\cf4 \strokec4 (\cf8 \strokec8 el\cf4 \strokec4 );\cb1 \
+\cb3   \});\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 matches\cf4 \strokec4 .\cf8 \strokec8 length\cf4 \strokec4 )\{\cb1 \
+\cb3     \cf8 \strokec8 searchDropdown\cf4 \strokec4 .\cf8 \strokec8 style\cf4 \strokec4 .\cf8 \strokec8 display\cf7 \strokec7 =\cf12 \strokec12 'block'\cf4 \strokec4 ;\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 r\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 searchInput\cf4 \strokec4 .\cf6 \strokec6 getBoundingClientRect\cf4 \strokec4 ();\cb1 \
+\cb3     \cf8 \strokec8 searchDropdown\cf4 \strokec4 .\cf8 \strokec8 style\cf4 \strokec4 .\cf8 \strokec8 left\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  (\cf8 \strokec8 r\cf4 \strokec4 .\cf8 \strokec8 right\cf4 \strokec4  \cf7 \strokec7 -\cf4 \strokec4  \cf9 \strokec9 260\cf4 \strokec4 ) \cf7 \strokec7 +\cf4 \strokec4  \cf12 \strokec12 'px'\cf4 \strokec4 ;\cb1 \
+\cb3     \cf8 \strokec8 searchDropdown\cf4 \strokec4 .\cf8 \strokec8 style\cf4 \strokec4 .\cf8 \strokec8 top\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  (\cf8 \strokec8 r\cf4 \strokec4 .\cf8 \strokec8 bottom\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf9 \strokec9 6\cf4 \strokec4 ) \cf7 \strokec7 +\cf4 \strokec4  \cf12 \strokec12 'px'\cf4 \strokec4 ;\cb1 \
+\cb3   \} \cf11 \strokec11 else\cf4 \strokec4  \cf8 \strokec8 searchDropdown\cf4 \strokec4 .\cf8 \strokec8 style\cf4 \strokec4 .\cf8 \strokec8 display\cf7 \strokec7 =\cf12 \strokec12 'none'\cf4 \strokec4 ;\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 renderPlayerList\cf4 \strokec4 (\cf8 \strokec8 list\cf4 \strokec4 )\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 list\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 );\cb1 \
+\cb3   \cf8 \strokec8 playerList\cf4 \strokec4 .\cf8 \strokec8 innerHTML\cf7 \strokec7 =\cf12 \strokec12 ''\cf4 \strokec4 ;\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 players\cf4 \strokec4 .\cf8 \strokec8 length\cf7 \strokec7 ===\cf9 \strokec9 0\cf4 \strokec4 ) \cf8 \strokec8 playerList\cf4 \strokec4 .\cf8 \strokec8 innerHTML\cf7 \strokec7 =\cf12 \strokec12 '<p>No players yet. Register to be the first!</p>'\cf4 \strokec4 ;\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 tpl\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#playerCardTpl'\cf4 \strokec4 );\cb1 \
+\cb3   \cf8 \strokec8 players\cf4 \strokec4 .\cf6 \strokec6 forEach\cf4 \strokec4 (\cf8 \strokec8 p\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 node\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 tpl\cf4 \strokec4 .\cf8 \strokec8 content\cf4 \strokec4 .\cf6 \strokec6 cloneNode\cf4 \strokec4 (\cf5 \strokec5 true\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 img\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 node\cf4 \strokec4 .\cf6 \strokec6 querySelector\cf4 \strokec4 (\cf12 \strokec12 '.thumb'\cf4 \strokec4 );\cb1 \
+\cb3     \cf8 \strokec8 img\cf4 \strokec4 .\cf8 \strokec8 src\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 photoDataUrl\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf12 \strokec12 'gridirongivelogo.png'\cf4 \strokec4 ;\cb1 \
+\cb3     \cf8 \strokec8 node\cf4 \strokec4 .\cf6 \strokec6 querySelector\cf4 \strokec4 (\cf12 \strokec12 '.name'\cf4 \strokec4 ).\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 firstName\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf12 \strokec12 ' '\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 lastName\cf4 \strokec4 ;\cb1 \
+\cb3     \cf8 \strokec8 node\cf4 \strokec4 .\cf6 \strokec6 querySelector\cf4 \strokec4 (\cf12 \strokec12 '.team'\cf4 \strokec4 ).\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 team\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf12 \strokec12 ''\cf4 \strokec4 ;\cb1 \
+\cb3     \cf8 \strokec8 node\cf4 \strokec4 .\cf6 \strokec6 querySelector\cf4 \strokec4 (\cf12 \strokec12 '.viewLink'\cf4 \strokec4 ).\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , (\cf8 \strokec8 e\cf4 \strokec4 )\cf5 \strokec5 =>\cf4 \strokec4 \{ \cf8 \strokec8 e\cf4 \strokec4 .\cf6 \strokec6 preventDefault\cf4 \strokec4 (); \cf6 \strokec6 openPlayerPage\cf4 \strokec4 (\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4 ); \});\cb1 \
+\cb3     \cf2 \strokec2 // compute percent raised: sum of all tag.raised over sum of all tag.price\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 totalNeeded\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  (\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  []).\cf6 \strokec6 reduce\cf4 \strokec4 ((\cf8 \strokec8 s\cf4 \strokec4 ,\cf8 \strokec8 t\cf4 \strokec4 )\cf5 \strokec5 =>\cf4 \strokec4  \cf8 \strokec8 s\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  (\cf8 \strokec8 t\cf4 \strokec4 .\cf8 \strokec8 price\cf7 \strokec7 ||\cf9 \strokec9 0\cf4 \strokec4 ), \cf9 \strokec9 0\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 totalRaised\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  (\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  []).\cf6 \strokec6 reduce\cf4 \strokec4 ((\cf8 \strokec8 s\cf4 \strokec4 ,\cf8 \strokec8 t\cf4 \strokec4 )\cf5 \strokec5 =>\cf4 \strokec4  \cf8 \strokec8 s\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  (\cf8 \strokec8 t\cf4 \strokec4 .\cf8 \strokec8 raised\cf7 \strokec7 ||\cf9 \strokec9 0\cf4 \strokec4 ), \cf9 \strokec9 0\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 pct\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 totalNeeded\cf4 \strokec4  \cf7 \strokec7 >\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4  \cf7 \strokec7 ?\cf4 \strokec4  \cf8 \strokec8 Math\cf4 \strokec4 .\cf6 \strokec6 min\cf4 \strokec4 (\cf9 \strokec9 100\cf4 \strokec4 , \cf8 \strokec8 Math\cf4 \strokec4 .\cf6 \strokec6 round\cf4 \strokec4 ((\cf8 \strokec8 totalRaised\cf4 \strokec4  \cf7 \strokec7 /\cf4 \strokec4  \cf8 \strokec8 totalNeeded\cf4 \strokec4 ) \cf7 \strokec7 *\cf4 \strokec4  \cf9 \strokec9 100\cf4 \strokec4 )) \cf7 \strokec7 :\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4 ;\cb1 \
+\cb3     \cf2 \strokec2 // update the template nodes for progress\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 cpFill\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 node\cf4 \strokec4 .\cf6 \strokec6 querySelector\cf4 \strokec4 (\cf12 \strokec12 '.cp-fill'\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 cpPct\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 node\cf4 \strokec4 .\cf6 \strokec6 querySelector\cf4 \strokec4 (\cf12 \strokec12 '.cp-pct'\cf4 \strokec4 );\cb1 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 cpPct\cf4 \strokec4 ) \cf8 \strokec8 cpPct\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 pct\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf12 \strokec12 '%'\cf4 \strokec4 ;\cb1 \
+\cb3     \cf2 \strokec2 // animate width after insertion\cf4 \cb1 \strokec4 \
+\cb3     \cf6 \strokec6 setTimeout\cf4 \strokec4 (()\cf5 \strokec5 =>\cf4 \strokec4 \{ \cf11 \strokec11 try\cf4 \strokec4 \{ \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 cpFill\cf4 \strokec4 ) \cf8 \strokec8 cpFill\cf4 \strokec4 .\cf8 \strokec8 style\cf4 \strokec4 .\cf8 \strokec8 width\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 pct\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf12 \strokec12 '%'\cf4 \strokec4 ; \}\cf11 \strokec11 catch\cf4 \strokec4 (\cf8 \strokec8 e\cf4 \strokec4 )\{\} \}, \cf9 \strokec9 60\cf4 \strokec4 );\cb1 \
+\cb3     \cf8 \strokec8 playerList\cf4 \strokec4 .\cf6 \strokec6 appendChild\cf4 \strokec4 (\cf8 \strokec8 node\cf4 \strokec4 );\cb1 \
+\cb3   \});\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 openPlayerPage\cf4 \strokec4 (\cf8 \strokec8 playerId\cf4 \strokec4 )\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 p\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 players\cf4 \strokec4 .\cf6 \strokec6 find\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf8 \strokec8 playerId\cf4 \strokec4 ); \cf11 \strokec11 if\cf4 \strokec4 (\cf7 \strokec7 !\cf8 \strokec8 p\cf4 \strokec4 ) \cf11 \strokec11 return\cf4 \strokec4 ;\cb1 \
+\cb3   \cf8 \strokec8 home\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 add\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 ); \cf8 \strokec8 dashboard\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 add\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 ); \cf8 \strokec8 playerPage\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 remove\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 ); \cf8 \strokec8 playerPage\cf4 \strokec4 .\cf8 \strokec8 innerHTML\cf7 \strokec7 =\cf12 \strokec12 ''\cf4 \strokec4 ;\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 container\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 document\cf4 \strokec4 .\cf6 \strokec6 createElement\cf4 \strokec4 (\cf12 \strokec12 'div'\cf4 \strokec4 );\cb1 \
+\cb3   \cf8 \strokec8 container\cf4 \strokec4 .\cf8 \strokec8 className\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 'player-view'\cf4 \strokec4 ;\cb1 \
+\cb3   \cf8 \strokec8 container\cf4 \strokec4 .\cf8 \strokec8 innerHTML\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 `\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf12 \cb3 \strokec12     <div class="pv-image" id="publicImageWrap"></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div class="pv-details">\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12       <h2 style="margin-top:0">\cf5 \strokec5 $\{\cf8 \strokec8 p\cf7 \strokec7 .\cf8 \strokec8 firstName\cf5 \strokec5 \}\cf12 \strokec12  \cf5 \strokec5 $\{\cf8 \strokec8 p\cf7 \strokec7 .\cf8 \strokec8 lastName\cf5 \strokec5 \}\cf12 \strokec12 </h2>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12       <p style="margin:8px 0 16px 0;font-size:15px;color:#444;">\cf5 \strokec5 $\{\cf8 \strokec8 p\cf7 \strokec7 .\cf8 \strokec8 description\cf7 \strokec7 ||\cf12 \strokec12 ''\cf5 \strokec5 \}\cf12 \strokec12 </p>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12       <!-- overall player progress: $raised / $goal and percent -->\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12       <div class="player-overall-progress">\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12         <div class="opp-top"><div class="opp-values"><span class="opp-raised">$0</span> / <span class="opp-goal">$0</span></div><div class="opp-pct">0%</div></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12         <div class="opp-bar"><div class="opp-fill" style="width:0%"></div></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12       </div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12       <h3>Equipment Needs</h3>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12       <div id="items" class="equipment-list"></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     </div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12   `\cf4 \strokec4 ;\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf8 \strokec8 playerPage\cf4 \strokec4 .\cf6 \strokec6 appendChild\cf4 \strokec4 (\cf8 \strokec8 container\cf4 \strokec4 );\cb1 \
+\cb3   \cf2 \strokec2 // Smoothly scroll to top so the donor sees the image immediately\cf4 \cb1 \strokec4 \
+\cb3   \cf11 \strokec11 try\cf4 \strokec4 \{ \cf8 \strokec8 window\cf4 \strokec4 .\cf6 \strokec6 scrollTo\cf4 \strokec4 (\{ \cf8 \strokec8 top:\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4 , \cf8 \strokec8 behavior:\cf4 \strokec4  \cf12 \strokec12 'smooth'\cf4 \strokec4  \}); \}\cf11 \strokec11 catch\cf4 \strokec4 (\cf8 \strokec8 err\cf4 \strokec4 )\{ \cf8 \strokec8 window\cf4 \strokec4 .\cf6 \strokec6 scrollTo\cf4 \strokec4 (\cf9 \strokec9 0\cf4 \strokec4 ,\cf9 \strokec9 0\cf4 \strokec4 ); \}\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 publicImageWrap\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#publicImageWrap'\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 photoDataUrl\cf4 \strokec4 ) \cf8 \strokec8 publicImageWrap\cf4 \strokec4 .\cf8 \strokec8 innerHTML\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 `<img src="\cf5 \strokec5 $\{\cf8 \strokec8 p\cf7 \strokec7 .\cf8 \strokec8 photoDataUrl\cf5 \strokec5 \}\cf12 \strokec12 " alt="\cf5 \strokec5 $\{\cf8 \strokec8 p\cf7 \strokec7 .\cf8 \strokec8 firstName\cf5 \strokec5 \}\cf12 \strokec12  photo" />`\cf4 \strokec4 ;\cb1 \
+\
+\cb3   \cf2 \strokec2 // equipment list: show name and price, each row clickable (right column)\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 items\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#items'\cf4 \strokec4 );\cb1 \
+\cb3   \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  [];\cb1 \
+\cb3   \cf2 \strokec2 // compute totals for overall player progress\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 totalNeeded\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  (\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  []).\cf6 \strokec6 reduce\cf4 \strokec4 ((\cf8 \strokec8 s\cf4 \strokec4 ,\cf8 \strokec8 t\cf4 \strokec4 )\cf5 \strokec5 =>\cf4 \strokec4  \cf8 \strokec8 s\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  (\cf8 \strokec8 t\cf4 \strokec4 .\cf8 \strokec8 price\cf7 \strokec7 ||\cf9 \strokec9 0\cf4 \strokec4 ), \cf9 \strokec9 0\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 totalRaised\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  (\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  []).\cf6 \strokec6 reduce\cf4 \strokec4 ((\cf8 \strokec8 s\cf4 \strokec4 ,\cf8 \strokec8 t\cf4 \strokec4 )\cf5 \strokec5 =>\cf4 \strokec4  \cf8 \strokec8 s\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  (\cf8 \strokec8 t\cf4 \strokec4 .\cf8 \strokec8 raised\cf7 \strokec7 ||\cf9 \strokec9 0\cf4 \strokec4 ), \cf9 \strokec9 0\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 overallPct\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 totalNeeded\cf4 \strokec4  \cf7 \strokec7 >\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4  \cf7 \strokec7 ?\cf4 \strokec4  \cf8 \strokec8 Math\cf4 \strokec4 .\cf6 \strokec6 min\cf4 \strokec4 (\cf9 \strokec9 100\cf4 \strokec4 , \cf8 \strokec8 Math\cf4 \strokec4 .\cf6 \strokec6 round\cf4 \strokec4 ((\cf8 \strokec8 totalRaised\cf4 \strokec4  \cf7 \strokec7 /\cf4 \strokec4  \cf8 \strokec8 totalNeeded\cf4 \strokec4 ) \cf7 \strokec7 *\cf4 \strokec4  \cf9 \strokec9 100\cf4 \strokec4 )) \cf7 \strokec7 :\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4 ;\cb1 \
+\cb3   \cf2 \strokec2 // update overall progress UI\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 oppRaised\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '.opp-raised'\cf4 \strokec4 ); \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 oppGoal\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '.opp-goal'\cf4 \strokec4 ); \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 oppPct\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '.opp-pct'\cf4 \strokec4 ); \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 oppFill\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '.opp-fill'\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 oppRaised\cf4 \strokec4 ) \cf8 \strokec8 oppRaised\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 '$'\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf8 \strokec8 totalRaised\cf4 \strokec4 ;\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 oppGoal\cf4 \strokec4 ) \cf8 \strokec8 oppGoal\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 '$'\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf8 \strokec8 totalNeeded\cf4 \strokec4 ;\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 oppPct\cf4 \strokec4 ) \cf8 \strokec8 oppPct\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 overallPct\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf12 \strokec12 '%'\cf4 \strokec4 ;\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 oppFill\cf4 \strokec4 ) \cf6 \strokec6 setTimeout\cf4 \strokec4 (()\cf5 \strokec5 =>\cf4 \strokec4 \{ \cf8 \strokec8 oppFill\cf4 \strokec4 .\cf8 \strokec8 style\cf4 \strokec4 .\cf8 \strokec8 width\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 overallPct\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf12 \strokec12 '%'\cf4 \strokec4 ; \}, \cf9 \strokec9 40\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4 .\cf8 \strokec8 length\cf4 \strokec4  \cf7 \strokec7 ===\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4 )\{\cb1 \
+\cb3     \cf8 \strokec8 items\cf4 \strokec4 .\cf8 \strokec8 innerHTML\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 '<div style="color:#888;padding:12px;">No equipment listed yet.</div>'\cf4 \strokec4 ;\cb1 \
+\cb3   \} \cf11 \strokec11 else\cf4 \strokec4  \{\cb1 \
+\cb3     \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4 .\cf6 \strokec6 forEach\cf4 \strokec4 (\cf8 \strokec8 t\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3       \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 raised\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 t\cf4 \strokec4 .\cf8 \strokec8 raised\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4 ;\cb1 \
+\cb3       \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 pct\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 Math\cf4 \strokec4 .\cf6 \strokec6 min\cf4 \strokec4 (\cf9 \strokec9 100\cf4 \strokec4 , \cf8 \strokec8 Math\cf4 \strokec4 .\cf6 \strokec6 round\cf4 \strokec4 ((\cf8 \strokec8 raised\cf4 \strokec4  \cf7 \strokec7 /\cf4 \strokec4  (\cf8 \strokec8 t\cf4 \strokec4 .\cf8 \strokec8 price\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf9 \strokec9 1\cf4 \strokec4 )) \cf7 \strokec7 *\cf4 \strokec4  \cf9 \strokec9 100\cf4 \strokec4 ));\cb1 \
+\cb3       \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 row\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 document\cf4 \strokec4 .\cf6 \strokec6 createElement\cf4 \strokec4 (\cf12 \strokec12 'div'\cf4 \strokec4 );\cb1 \
+\cb3       \cf8 \strokec8 row\cf4 \strokec4 .\cf8 \strokec8 className\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 'equipment-row'\cf4 \strokec4 ;\cb1 \
+\cb3       \cf8 \strokec8 row\cf4 \strokec4 .\cf8 \strokec8 innerHTML\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 `\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf12 \cb3 \strokec12         <div style="flex:1">\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12           <div class="equip-name">\cf5 \strokec5 $\{\cf8 \strokec8 t\cf7 \strokec7 .\cf8 \strokec8 name\cf5 \strokec5 \}\cf12 \strokec12 </div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12           <div class="progress"><div class="progress-fill" data-pct="\cf5 \strokec5 $\{\cf8 \strokec8 pct\cf5 \strokec5 \}\cf12 \strokec12 " style="width:0%"></div></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12           <div class="progress-text">$\cf5 \strokec5 $\{\cf8 \strokec8 raised\cf5 \strokec5 \}\cf12 \strokec12  raised of $\cf5 \strokec5 $\{\cf8 \strokec8 t\cf7 \strokec7 .\cf8 \strokec8 price\cf5 \strokec5 \}\cf12 \strokec12 </div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12         </div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12         <div style="display:flex;align-items:center;gap:8px;">\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12           <div class="equip-price">$\cf5 \strokec5 $\{\cf8 \strokec8 t\cf7 \strokec7 .\cf8 \strokec8 price\cf5 \strokec5 \}\cf12 \strokec12 </div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12           <button class="btn primary donate-btn" data-tag-id="\cf5 \strokec5 $\{\cf8 \strokec8 t\cf7 \strokec7 .\cf8 \strokec8 id\cf5 \strokec5 \}\cf12 \strokec12 ">Donate</button>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12         </div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12       `\cf4 \strokec4 ;\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3       \cf8 \strokec8 items\cf4 \strokec4 .\cf6 \strokec6 appendChild\cf4 \strokec4 (\cf8 \strokec8 row\cf4 \strokec4 );\cb1 \
+\cb3     \});\cb1 \
+\cb3     \cf2 \strokec2 // attach donate handlers\cf4 \cb1 \strokec4 \
+\cb3     \cf8 \strokec8 items\cf4 \strokec4 .\cf6 \strokec6 querySelectorAll\cf4 \strokec4 (\cf12 \strokec12 '.donate-btn'\cf4 \strokec4 ).\cf6 \strokec6 forEach\cf4 \strokec4 (\cf8 \strokec8 b\cf4 \strokec4  \cf5 \strokec5 =>\cf4 \strokec4  \cf8 \strokec8 b\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 e\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3       \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 tagId\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 e\cf4 \strokec4 .\cf8 \strokec8 currentTarget\cf4 \strokec4 .\cf8 \strokec8 dataset\cf4 \strokec4 .\cf8 \strokec8 tagId\cf4 \strokec4 ; \cf6 \strokec6 openDonateModal\cf4 \strokec4 (\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4 , \cf8 \strokec8 tagId\cf4 \strokec4 );\cb1 \
+\cb3     \}));\cb1 \
+\cb3     \cf2 \strokec2 // animate progress fills after rendering\cf4 \cb1 \strokec4 \
+\cb3     \cf6 \strokec6 requestAnimationFrame\cf4 \strokec4 (()\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3       \cf8 \strokec8 items\cf4 \strokec4 .\cf6 \strokec6 querySelectorAll\cf4 \strokec4 (\cf12 \strokec12 '.progress-fill'\cf4 \strokec4 ).\cf6 \strokec6 forEach\cf4 \strokec4 (\cf8 \strokec8 el\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3         \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 target\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 Number\cf4 \strokec4 (\cf8 \strokec8 el\cf4 \strokec4 .\cf8 \strokec8 dataset\cf4 \strokec4 .\cf8 \strokec8 pct\cf4 \strokec4 ) \cf7 \strokec7 ||\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4 ;\cb1 \
+\cb3           \cf2 \strokec2 // add striped animation class while animating\cf4 \cb1 \strokec4 \
+\cb3           \cf8 \strokec8 el\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 add\cf4 \strokec4 (\cf12 \strokec12 'striped'\cf4 \strokec4 );\cb1 \
+\cb3           \cf2 \strokec2 // trigger the width transition\cf4 \cb1 \strokec4 \
+\cb3           \cf8 \strokec8 el\cf4 \strokec4 .\cf8 \strokec8 style\cf4 \strokec4 .\cf8 \strokec8 width\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 target\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf12 \strokec12 '%'\cf4 \strokec4 ;\cb1 \
+\cb3           \cf2 \strokec2 // remove the striped class after the transition ends\cf4 \cb1 \strokec4 \
+\cb3           \cf5 \strokec5 const\cf4 \strokec4  \cf6 \strokec6 cleanup\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  () \cf5 \strokec5 =>\cf4 \strokec4  \{ \cf8 \strokec8 el\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 remove\cf4 \strokec4 (\cf12 \strokec12 'striped'\cf4 \strokec4 ); \cf8 \strokec8 el\cf4 \strokec4 .\cf6 \strokec6 removeEventListener\cf4 \strokec4 (\cf12 \strokec12 'transitionend'\cf4 \strokec4 , \cf8 \strokec8 cleanup\cf4 \strokec4 ); \};\cb1 \
+\cb3           \cf8 \strokec8 el\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'transitionend'\cf4 \strokec4 , \cf8 \strokec8 cleanup\cf4 \strokec4 );\cb1 \
+\cb3           \cf2 \strokec2 // fallback in case transitionend doesn't fire\cf4 \cb1 \strokec4 \
+\cb3           \cf6 \strokec6 setTimeout\cf4 \strokec4 (()\cf5 \strokec5 =>\cf4 \strokec4 \{ \cf8 \strokec8 el\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 remove\cf4 \strokec4 (\cf12 \strokec12 'striped'\cf4 \strokec4 ); \}, \cf9 \strokec9 1800\cf4 \strokec4 );\cb1 \
+\cb3       \});\cb1 \
+\cb3     \});\cb1 \
+\cb3     \cb1 \
+\cb3   \}\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 openDonateModal\cf4 \strokec4 (\cf8 \strokec8 playerId\cf4 \strokec4 , \cf8 \strokec8 tagId\cf4 \strokec4 )\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 ); \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 p\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 players\cf4 \strokec4 .\cf6 \strokec6 find\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf8 \strokec8 playerId\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 t\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4 .\cf6 \strokec6 find\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf8 \strokec8 tagId\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 showModal\cf4 \strokec4 (\cf12 \strokec12 `<div class="card"><h3>Donate to \cf5 \strokec5 $\{\cf8 \strokec8 p\cf7 \strokec7 .\cf8 \strokec8 firstName\cf5 \strokec5 \}\cf12 \strokec12  \'97 \cf5 \strokec5 $\{\cf8 \strokec8 t\cf7 \strokec7 .\cf8 \strokec8 name\cf5 \strokec5 \}\cf12 \strokec12 </h3>\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf12 \cb3 \strokec12     <div class="donation-calculator">\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12       <label for="donAmt">Amount player should receive (USD)</label>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12       <input id="donAmt" type="number" value="\cf5 \strokec5 $\{\cf8 \strokec8 t\cf7 \strokec7 .\cf8 \strokec8 price\cf7 \strokec7  - (\cf8 \strokec8 t\cf7 \strokec7 .\cf8 \strokec8 raised\cf7 \strokec7 ||\cf9 \strokec9 0\cf7 \strokec7 )\cf5 \strokec5 \}\cf12 \strokec12 " min="0.01" step="0.01" />\cf4 \cb1 \strokec4 \
+\
+\cf12 \cb3 \strokec12       <div class="calc-results">\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12         <div class="calc-row"><div>Donation</div><div class="calc-donation">$\cf5 \strokec5 $\{\cf7 \strokec7 (\cf8 \strokec8 t\cf7 \strokec7 .\cf8 \strokec8 price\cf7 \strokec7  - (\cf8 \strokec8 t\cf7 \strokec7 .\cf8 \strokec8 raised\cf7 \strokec7 ||\cf9 \strokec9 0\cf7 \strokec7 )).\cf6 \strokec6 toFixed\cf7 \strokec7 (\cf9 \strokec9 2\cf7 \strokec7 )\cf5 \strokec5 \}\cf12 \strokec12 </div></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12         <div class="calc-row"><div>Fees</div><div class="calc-fees">$0.00</div></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12         <div class="calc-row total"><div>Total charge <span class="calc-total-note" style="font-weight:600;margin-left:8px;color:#2a8f4a">(+ $0.00 fees)</span></div><div class="calc-total">$0.00</div></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12       </div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     </div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div style="margin-top:8px"><label for="donName">Your name</label><input id="donName" /></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div><label for="donEmail">Your email</label><input id="donEmail" type="email" /></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div><label><input id="donAnon" type="checkbox" /> Donate anonymously</label></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div><label for="donMsg">Message (optional)</label><textarea id="donMsg"></textarea></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div class="actions"><button id="closeModal" class="btn ghost">Cancel</button><button id="doDonate" class="btn primary">Donate</button></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12   </div>`\cf4 \strokec4 );\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf2 \strokec2 // helper to compute grossed-up total and breakup of fees using tiered platform fee\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 calculateTotalCharge\cf4 \strokec4 (\cf8 \strokec8 donationAmount\cf4 \strokec4 )\{\cb1 \
+\cb3     \cf2 \strokec2 // square fees\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 squareFixedFee\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf9 \strokec9 0.30\cf4 \strokec4 ;\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 squarePercentageFee\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf9 \strokec9 0.029\cf4 \strokec4 ;\cb1 \
+\
+\cb3     \cf2 \strokec2 // platform fee tiers (capped at $5.50 for $500+)\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 let\cf4 \strokec4  \cf8 \strokec8 platformFee\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf9 \strokec9 1.00\cf4 \strokec4 ;\cb1 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4  (\cf8 \strokec8 donationAmount\cf4 \strokec4  \cf7 \strokec7 >=\cf4 \strokec4  \cf9 \strokec9 49\cf4 \strokec4  \cf7 \strokec7 &&\cf4 \strokec4  \cf8 \strokec8 donationAmount\cf4 \strokec4  \cf7 \strokec7 <\cf4 \strokec4  \cf9 \strokec9 100\cf4 \strokec4 ) \cf8 \strokec8 platformFee\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf9 \strokec9 1.50\cf4 \strokec4 ;\cb1 \
+\cb3     \cf11 \strokec11 else\cf4 \strokec4  \cf11 \strokec11 if\cf4 \strokec4  (\cf8 \strokec8 donationAmount\cf4 \strokec4  \cf7 \strokec7 >=\cf4 \strokec4  \cf9 \strokec9 100\cf4 \strokec4  \cf7 \strokec7 &&\cf4 \strokec4  \cf8 \strokec8 donationAmount\cf4 \strokec4  \cf7 \strokec7 <\cf4 \strokec4  \cf9 \strokec9 149\cf4 \strokec4 ) \cf8 \strokec8 platformFee\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf9 \strokec9 2.00\cf4 \strokec4 ;\cb1 \
+\cb3     \cf11 \strokec11 else\cf4 \strokec4  \cf11 \strokec11 if\cf4 \strokec4  (\cf8 \strokec8 donationAmount\cf4 \strokec4  \cf7 \strokec7 >=\cf4 \strokec4  \cf9 \strokec9 149\cf4 \strokec4  \cf7 \strokec7 &&\cf4 \strokec4  \cf8 \strokec8 donationAmount\cf4 \strokec4  \cf7 \strokec7 <\cf4 \strokec4  \cf9 \strokec9 500\cf4 \strokec4 ) \{\cb1 \
+\cb3       \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 extraTiers\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 Math\cf4 \strokec4 .\cf6 \strokec6 floor\cf4 \strokec4 ((\cf8 \strokec8 donationAmount\cf4 \strokec4  \cf7 \strokec7 -\cf4 \strokec4  \cf9 \strokec9 149\cf4 \strokec4 ) \cf7 \strokec7 /\cf4 \strokec4  \cf9 \strokec9 50\cf4 \strokec4 ) \cf7 \strokec7 +\cf4 \strokec4  \cf9 \strokec9 1\cf4 \strokec4 ; \cf2 \strokec2 // each $50 above 149 adds $0.50\cf4 \cb1 \strokec4 \
+\cb3       \cf8 \strokec8 platformFee\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf9 \strokec9 2.00\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  (\cf10 \strokec10 extraTiers\cf4 \strokec4  \cf7 \strokec7 *\cf4 \strokec4  \cf9 \strokec9 0.50\cf4 \strokec4 );\cb1 \
+\cb3     \} \cf11 \strokec11 else\cf4 \strokec4  \cf11 \strokec11 if\cf4 \strokec4  (\cf8 \strokec8 donationAmount\cf4 \strokec4  \cf7 \strokec7 >=\cf4 \strokec4  \cf9 \strokec9 500\cf4 \strokec4 ) \{\cb1 \
+\cb3       \cf2 \strokec2 // compute the capped fee for the 500+ bucket (based on the same progression)\cf4 \cb1 \strokec4 \
+\cb3       \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 cappedExtra\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 Math\cf4 \strokec4 .\cf6 \strokec6 floor\cf4 \strokec4 ((\cf9 \strokec9 500\cf4 \strokec4  \cf7 \strokec7 -\cf4 \strokec4  \cf9 \strokec9 149\cf4 \strokec4 ) \cf7 \strokec7 /\cf4 \strokec4  \cf9 \strokec9 50\cf4 \strokec4 ) \cf7 \strokec7 +\cf4 \strokec4  \cf9 \strokec9 1\cf4 \strokec4 ;\cb1 \
+\cb3       \cf8 \strokec8 platformFee\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf9 \strokec9 2.00\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  (\cf10 \strokec10 cappedExtra\cf4 \strokec4  \cf7 \strokec7 *\cf4 \strokec4  \cf9 \strokec9 0.50\cf4 \strokec4 );\cb1 \
+\cb3       \cf2 \strokec2 // ensure absolute cap at 5.50\cf4 \cb1 \strokec4 \
+\cb3       \cf8 \strokec8 platformFee\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 Math\cf4 \strokec4 .\cf6 \strokec6 min\cf4 \strokec4 (\cf8 \strokec8 platformFee\cf4 \strokec4 , \cf9 \strokec9 5.50\cf4 \strokec4 );\cb1 \
+\cb3     \}\cb1 \
+\
+\cb3     \cf2 \strokec2 // safety: platform fee should never be negative\cf4 \cb1 \strokec4 \
+\cb3     \cf8 \strokec8 platformFee\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 Math\cf4 \strokec4 .\cf6 \strokec6 max\cf4 \strokec4 (\cf9 \strokec9 0\cf4 \strokec4 , \cf13 \strokec13 Number\cf4 \strokec4 (\cf8 \strokec8 platformFee\cf4 \strokec4 .\cf6 \strokec6 toFixed\cf4 \strokec4 (\cf9 \strokec9 2\cf4 \strokec4 )));\cb1 \
+\
+\cb3     \cf2 \strokec2 // gross-up formula: (donation + platform + fixed) / (1 - percent)\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 totalBeforeFees\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 donationAmount\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf8 \strokec8 platformFee\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf10 \strokec10 squareFixedFee\cf4 \strokec4 ;\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 totalCharged\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 totalBeforeFees\cf4 \strokec4  \cf7 \strokec7 /\cf4 \strokec4  (\cf9 \strokec9 1\cf4 \strokec4  \cf7 \strokec7 -\cf4 \strokec4  \cf10 \strokec10 squarePercentageFee\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 totalChargedRounded\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 parseFloat\cf4 \strokec4 (\cf10 \strokec10 totalCharged\cf4 \strokec4 .\cf6 \strokec6 toFixed\cf4 \strokec4 (\cf9 \strokec9 2\cf4 \strokec4 ));\cb1 \
+\cb3     \cf2 \strokec2 // estimate processing fee as charged minus donation and platform (this includes the fixed bit)\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 processingFee\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 parseFloat\cf4 \strokec4 ((\cf10 \strokec10 totalChargedRounded\cf4 \strokec4  \cf7 \strokec7 -\cf4 \strokec4  \cf8 \strokec8 donationAmount\cf4 \strokec4  \cf7 \strokec7 -\cf4 \strokec4  \cf8 \strokec8 platformFee\cf4 \strokec4 ).\cf6 \strokec6 toFixed\cf4 \strokec4 (\cf9 \strokec9 2\cf4 \strokec4 ));\cb1 \
+\cb3     \cf2 \strokec2 // total fees shown to donor = platform fee + processing fee\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 feesTotal\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 parseFloat\cf4 \strokec4 ((\cf8 \strokec8 platformFee\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf10 \strokec10 processingFee\cf4 \strokec4 ).\cf6 \strokec6 toFixed\cf4 \strokec4 (\cf9 \strokec9 2\cf4 \strokec4 ));\cb1 \
+\cb3     \cf11 \strokec11 return\cf4 \strokec4  \{\cb1 \
+\cb3       \cf8 \strokec8 totalCharged:\cf4 \strokec4  \cf10 \strokec10 totalChargedRounded\cf4 \strokec4 ,\cb1 \
+\cb3       \cf8 \strokec8 platformFee:\cf4 \strokec4  \cf6 \strokec6 parseFloat\cf4 \strokec4 (\cf8 \strokec8 platformFee\cf4 \strokec4 .\cf6 \strokec6 toFixed\cf4 \strokec4 (\cf9 \strokec9 2\cf4 \strokec4 )),\cb1 \
+\cb3       \cf8 \strokec8 donationAmount:\cf4 \strokec4  \cf6 \strokec6 parseFloat\cf4 \strokec4 (\cf8 \strokec8 donationAmount\cf4 \strokec4 .\cf6 \strokec6 toFixed\cf4 \strokec4 (\cf9 \strokec9 2\cf4 \strokec4 )),\cb1 \
+\cb3       \cf8 \strokec8 processingFee\cf4 \strokec4 ,\cb1 \
+\cb3       \cf8 \strokec8 feesTotal\cf4 \cb1 \strokec4 \
+\cb3     \};\cb1 \
+\cb3   \}\cb1 \
+\
+\cb3   \cf2 \strokec2 // update UI helper + validation\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 updateCalcUI\cf4 \strokec4 ()\{\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 input\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#donAmt'\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 val\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf13 \strokec13 Number\cf4 \strokec4 (\cf10 \strokec10 input\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 ) \cf7 \strokec7 ||\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4 ;\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 res\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 calculateTotalCharge\cf4 \strokec4 (\cf10 \strokec10 val\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 elDonation\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '.calc-donation'\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 elFees\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '.calc-fees'\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 elTotal\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '.calc-total'\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 elNote\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '.calc-total-note'\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 donateBtn\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#doDonate'\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 displayTotalInline\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '.donate-total-inline'\cf4 \strokec4 );\cb1 \
+\
+\cb3     \cf2 \strokec2 // format currency helper\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf6 \strokec6 fmt\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 v\cf4 \strokec4  \cf5 \strokec5 =>\cf4 \strokec4  \cf12 \strokec12 '$'\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf13 \strokec13 Number\cf4 \strokec4 (\cf8 \strokec8 v\cf4 \strokec4 ).\cf6 \strokec6 toFixed\cf4 \strokec4 (\cf9 \strokec9 2\cf4 \strokec4 );\cb1 \
+\
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf10 \strokec10 elDonation\cf4 \strokec4 ) \cf10 \strokec10 elDonation\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 fmt\cf4 \strokec4 (\cf10 \strokec10 val\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf10 \strokec10 elFees\cf4 \strokec4 ) \cf10 \strokec10 elFees\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 fmt\cf4 \strokec4 (\cf10 \strokec10 res\cf4 \strokec4 .\cf8 \strokec8 feesTotal\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf10 \strokec10 elTotal\cf4 \strokec4 ) \cf10 \strokec10 elTotal\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 fmt\cf4 \strokec4 (\cf10 \strokec10 res\cf4 \strokec4 .\cf8 \strokec8 totalCharged\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf10 \strokec10 elNote\cf4 \strokec4 ) \cf10 \strokec10 elNote\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 `(+ \cf5 \strokec5 $\{\cf6 \strokec6 fmt\cf7 \strokec7 (\cf10 \strokec10 res\cf7 \strokec7 .\cf8 \strokec8 feesTotal\cf7 \strokec7 )\cf5 \strokec5 \}\cf12 \strokec12  fees)`\cf4 \strokec4 ;\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf10 \strokec10 displayTotalInline\cf4 \strokec4 ) \cf10 \strokec10 displayTotalInline\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 fmt\cf4 \strokec4 (\cf10 \strokec10 res\cf4 \strokec4 .\cf8 \strokec8 totalCharged\cf4 \strokec4 );\cb1 \
+\
+\cb3     \cf2 \strokec2 // validation: amount must be > 0.00\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 validAmount\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 val\cf4 \strokec4  \cf7 \strokec7 >\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4  \cf7 \strokec7 &&\cf4 \strokec4  \cf13 \strokec13 Number\cf4 \strokec4 .\cf6 \strokec6 isFinite\cf4 \strokec4 (\cf10 \strokec10 val\cf4 \strokec4 );\cb1 \
+\cb3     \cf2 \strokec2 // require confirmation checkbox to be checked before enabling Donate\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 confirmed\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 elConfirm\cf4 \strokec4  \cf7 \strokec7 ?\cf4 \strokec4  \cf8 \strokec8 elConfirm\cf4 \strokec4 .\cf8 \strokec8 checked\cf4 \strokec4  \cf7 \strokec7 :\cf4 \strokec4  \cf5 \strokec5 true\cf4 \strokec4 ;\cb1 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4 (\cf10 \strokec10 donateBtn\cf4 \strokec4 ) \cf10 \strokec10 donateBtn\cf4 \strokec4 .\cf8 \strokec8 disabled\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf7 \strokec7 !\cf4 \strokec4 (\cf10 \strokec10 validAmount\cf4 \strokec4  \cf7 \strokec7 &&\cf4 \strokec4  \cf10 \strokec10 confirmed\cf4 \strokec4 );\cb1 \
+\cb3     \cf2 \strokec2 // show subtle invalid state on the input\cf4 \cb1 \strokec4 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4 (\cf7 \strokec7 !\cf10 \strokec10 validAmount\cf4 \strokec4 ) \cf10 \strokec10 input\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 add\cf4 \strokec4 (\cf12 \strokec12 'invalid'\cf4 \strokec4 ); \cf11 \strokec11 else\cf4 \strokec4  \cf10 \strokec10 input\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 remove\cf4 \strokec4 (\cf12 \strokec12 'invalid'\cf4 \strokec4 );\cb1 \
+\cb3   \}\cb1 \
+\
+\cb3   \cf2 \strokec2 // wire up live update\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 donInput\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#donAmt'\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf10 \strokec10 donInput\cf4 \strokec4 )\{\cb1 \
+\cb3     \cf10 \strokec10 donInput\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'input'\cf4 \strokec4 , \cf6 \strokec6 updateCalcUI\cf4 \strokec4 );\cb1 \
+\cb3     \cf10 \strokec10 donInput\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'blur'\cf4 \strokec4 , \cf6 \strokec6 updateCalcUI\cf4 \strokec4 );\cb1 \
+\cb3     \cf2 \strokec2 // initialize\cf4 \cb1 \strokec4 \
+\cb3     \cf6 \strokec6 updateCalcUI\cf4 \strokec4 ();\cb1 \
+\cb3   \}\cb1 \
+\cb3   \cb1 \
+\cb3   \cf2 \strokec2 // Try to render Square card input when modal opens (graceful no-op if SDK not present)\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 let\cf4 \strokec4  \cf8 \strokec8 squareCard\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf5 \strokec5 null\cf4 \strokec4 ;\cb1 \
+\cb3   \cf5 \strokec5 async\cf4 \strokec4  \cf5 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 tryAttachSquare\cf4 \strokec4 ()\{\cb1 \
+\cb3     \cf11 \strokec11 try\cf4 \strokec4 \{\cb1 \
+\cb3       \cf11 \strokec11 if\cf4 \strokec4 (\cf7 \strokec7 !\cf8 \strokec8 window\cf4 \strokec4 .\cf8 \strokec8 Square\cf4 \strokec4 ) \cf11 \strokec11 return\cf4 \strokec4 ;\cb1 \
+\cb3       \cf2 \strokec2 // use sandbox application id here; replace with your own in production\cf4 \cb1 \strokec4 \
+\cb3       \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 payments\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 window\cf4 \strokec4 .\cf8 \strokec8 Square\cf4 \strokec4 .\cf6 \strokec6 payments\cf4 \strokec4 (\cf8 \strokec8 window\cf4 \strokec4 .\cf10 \strokec10 SQUARE_APPLICATION_ID\cf4 \strokec4 , \cf8 \strokec8 window\cf4 \strokec4 .\cf10 \strokec10 SQUARE_LOCATION_ID\cf4 \strokec4 );\cb1 \
+\cb3       \cf8 \strokec8 squareCard\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf11 \strokec11 await\cf4 \strokec4  \cf10 \strokec10 payments\cf4 \strokec4 .\cf6 \strokec6 card\cf4 \strokec4 ();\cb1 \
+\cb3       \cf2 \strokec2 // create a container for the card UI inside the modal\cf4 \cb1 \strokec4 \
+\cb3       \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 cardHolder\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 document\cf4 \strokec4 .\cf6 \strokec6 createElement\cf4 \strokec4 (\cf12 \strokec12 'div'\cf4 \strokec4 ); \cf10 \strokec10 cardHolder\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 'card-container'\cf4 \strokec4 ; \cf10 \strokec10 cardHolder\cf4 \strokec4 .\cf8 \strokec8 style\cf4 \strokec4 .\cf8 \strokec8 marginTop\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 '10px'\cf4 \strokec4 ;\cb1 \
+\cb3       \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 modalCard\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 modal\cf4 \strokec4 .\cf6 \strokec6 querySelector\cf4 \strokec4 (\cf12 \strokec12 '.card'\cf4 \strokec4 );\cb1 \
+\cb3       \cf11 \strokec11 if\cf4 \strokec4 (\cf10 \strokec10 modalCard\cf4 \strokec4 ) \cf10 \strokec10 modalCard\cf4 \strokec4 .\cf6 \strokec6 appendChild\cf4 \strokec4 (\cf10 \strokec10 cardHolder\cf4 \strokec4 );\cb1 \
+\cb3       \cf11 \strokec11 await\cf4 \strokec4  \cf8 \strokec8 squareCard\cf4 \strokec4 .\cf6 \strokec6 attach\cf4 \strokec4 (\cf12 \strokec12 '#card-container'\cf4 \strokec4 );\cb1 \
+\cb3     \}\cf11 \strokec11 catch\cf4 \strokec4 (\cf8 \strokec8 err\cf4 \strokec4 )\{\cb1 \
+\cb3       \cf2 \strokec2 // SDK missing or failed to initialize; silently continue using local flow\cf4 \cb1 \strokec4 \
+\cb3       \cf8 \strokec8 squareCard\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf5 \strokec5 null\cf4 \strokec4 ;\cb1 \
+\cb3     \}\cb1 \
+\cb3   \}\cb1 \
+\cb3   \cf6 \strokec6 tryAttachSquare\cf4 \strokec4 ();\cb1 \
+\
+\cb3   \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#doDonate'\cf4 \strokec4 ).\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf5 \strokec5 async\cf4 \strokec4  ()\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 amt\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf13 \strokec13 Number\cf4 \strokec4 (\cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#donAmt'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 ) \cf7 \strokec7 ||\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4 ; \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 name\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#donName'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 (); \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 email\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#donEmail'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 (); \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 anon\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#donAnon'\cf4 \strokec4 ).\cf8 \strokec8 checked\cf4 \strokec4 ; \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 msg\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#donMsg'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 ();\cb1 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4 (\cf10 \strokec10 amt\cf7 \strokec7 <=\cf9 \strokec9 0\cf4 \strokec4 )\{ \cf6 \strokec6 alert\cf4 \strokec4 (\cf12 \strokec12 'Enter donation amount'\cf4 \strokec4 ); \cf11 \strokec11 return\cf4 \strokec4 ; \}\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 breakdown\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 calculateTotalCharge\cf4 \strokec4 (\cf10 \strokec10 amt\cf4 \strokec4 );\cb1 \
+\
+\cb3     \cf2 \strokec2 // If squareCard is available, attempt tokenization and call backend /api/process-payment\cf4 \cb1 \strokec4 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 squareCard\cf4 \strokec4 )\{\cb1 \
+\cb3       \cf11 \strokec11 try\cf4 \strokec4 \{\cb1 \
+\cb3         \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 result\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf11 \strokec11 await\cf4 \strokec4  \cf8 \strokec8 squareCard\cf4 \strokec4 .\cf6 \strokec6 tokenize\cf4 \strokec4 ();\cb1 \
+\cb3         \cf11 \strokec11 if\cf4 \strokec4 (\cf10 \strokec10 result\cf4 \strokec4 .\cf8 \strokec8 status\cf4 \strokec4  \cf7 \strokec7 ===\cf4 \strokec4  \cf12 \strokec12 'OK'\cf4 \strokec4 )\{\cb1 \
+\cb3           \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 token\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 result\cf4 \strokec4 .\cf8 \strokec8 token\cf4 \strokec4 ;\cb1 \
+\cb3           \cf2 \strokec2 // POST to backend to process payment (server should call Square Payments API securely)\cf4 \cb1 \strokec4 \
+\cb3           \cf11 \strokec11 await\cf4 \strokec4  \cf6 \strokec6 fetch\cf4 \strokec4 (\cf12 \strokec12 '/api/process-payment'\cf4 \strokec4 , \{\cb1 \
+\cb3             \cf8 \strokec8 method:\cf4 \strokec4  \cf12 \strokec12 'POST'\cf4 \strokec4 , \cf8 \strokec8 headers:\cf4 \strokec4  \{\cf12 \strokec12 'Content-Type'\cf8 \strokec8 :\cf12 \strokec12 'application/json'\cf4 \strokec4 \},\cb1 \
+\cb3             \cf8 \strokec8 body:\cf4 \strokec4  \cf8 \strokec8 JSON\cf4 \strokec4 .\cf6 \strokec6 stringify\cf4 \strokec4 (\{ \cf8 \strokec8 source_id:\cf4 \strokec4  \cf10 \strokec10 token\cf4 \strokec4 , \cf8 \strokec8 amount:\cf4 \strokec4  \cf8 \strokec8 Math\cf4 \strokec4 .\cf6 \strokec6 round\cf4 \strokec4 (\cf10 \strokec10 breakdown\cf4 \strokec4 .\cf8 \strokec8 totalCharged\cf4 \strokec4  \cf7 \strokec7 *\cf4 \strokec4  \cf9 \strokec9 100\cf4 \strokec4 ), \cf8 \strokec8 donationAmount:\cf4 \strokec4  \cf10 \strokec10 breakdown\cf4 \strokec4 .\cf8 \strokec8 donationAmount\cf4 \strokec4 , \cf8 \strokec8 platformFee:\cf4 \strokec4  \cf10 \strokec10 breakdown\cf4 \strokec4 .\cf8 \strokec8 platformFee\cf4 \strokec4 , \cf8 \strokec8 tagId\cf4 \strokec4 , \cf8 \strokec8 playerId\cf4 \strokec4  \})\cb1 \
+\cb3           \});\cb1 \
+\cb3           \cf2 \strokec2 // On success, record donation locally as well (simulate immediate settlement)\cf4 \cb1 \strokec4 \
+\cb3         \} \cf11 \strokec11 else\cf4 \strokec4  \{\cb1 \
+\cb3           \cf2 \strokec2 // tokenization failed - fall back to local flow\cf4 \cb1 \strokec4 \
+\cb3           \cf8 \strokec8 console\cf4 \strokec4 .\cf6 \strokec6 warn\cf4 \strokec4 (\cf12 \strokec12 'Square tokenization failed'\cf4 \strokec4 , \cf10 \strokec10 result\cf4 \strokec4 );\cb1 \
+\cb3         \}\cb1 \
+\cb3       \}\cf11 \strokec11 catch\cf4 \strokec4 (\cf8 \strokec8 err\cf4 \strokec4 )\{\cb1 \
+\cb3         \cf8 \strokec8 console\cf4 \strokec4 .\cf6 \strokec6 warn\cf4 \strokec4 (\cf12 \strokec12 'Square flow failed, falling back to local'\cf4 \strokec4 , \cf8 \strokec8 err\cf4 \strokec4 );\cb1 \
+\cb3       \}\cb1 \
+\cb3     \}\cb1 \
+\
+\cb3     \cf2 \strokec2 // record donation locally (fallback / optimistic update)\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 donation\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \{\cf8 \strokec8 id:\cf6 \strokec6 uid\cf4 \strokec4 (), \cf8 \strokec8 playerId\cf4 \strokec4 , \cf8 \strokec8 tagId\cf4 \strokec4 , \cf8 \strokec8 amount:\cf10 \strokec10 amt\cf4 \strokec4 , \cf8 \strokec8 name:\cf4 \strokec4  \cf10 \strokec10 anon\cf4 \strokec4  \cf7 \strokec7 ?\cf4 \strokec4  \cf12 \strokec12 'Anonymous'\cf4 \strokec4  \cf7 \strokec7 :\cf4 \strokec4  \cf10 \strokec10 name\cf4 \strokec4 , \cf8 \strokec8 email:\cf4 \strokec4  \cf10 \strokec10 anon\cf4 \strokec4  \cf7 \strokec7 ?\cf4 \strokec4  \cf12 \strokec12 ''\cf4 \strokec4  \cf7 \strokec7 :\cf4 \strokec4  \cf10 \strokec10 email\cf4 \strokec4 , \cf8 \strokec8 message:\cf10 \strokec10 msg\cf4 \strokec4 , \cf8 \strokec8 createdAt:\cf4 \strokec4  \cf5 \strokec5 new\cf4 \strokec4  \cf13 \strokec13 Date\cf4 \strokec4 ().\cf6 \strokec6 toISOString\cf4 \strokec4 () \};\cb1 \
+\cb3     \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 donations\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 donations\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  []; \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 donations\cf4 \strokec4 .\cf6 \strokec6 push\cf4 \strokec4 (\cf10 \strokec10 donation\cf4 \strokec4 );\cb1 \
+\cb3     \cf2 \strokec2 // update tag raised\cf4 \cb1 \strokec4 \
+\cb3     \cf10 \strokec10 t\cf4 \strokec4 .\cf8 \strokec8 raised\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  (\cf10 \strokec10 t\cf4 \strokec4 .\cf8 \strokec8 raised\cf7 \strokec7 ||\cf9 \strokec9 0\cf4 \strokec4 ) \cf7 \strokec7 +\cf4 \strokec4  \cf10 \strokec10 amt\cf4 \strokec4 ;\cb1 \
+\cb3     \cf2 \strokec2 // persist\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 playersAll\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 idx\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 playersAll\cf4 \strokec4 .\cf6 \strokec6 findIndex\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4 ); \cf10 \strokec10 playersAll\cf4 \strokec4 [\cf10 \strokec10 idx\cf4 \strokec4 ] \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 p\cf4 \strokec4 ; \cf10 \strokec10 storage\cf4 \strokec4 .\cf6 \strokec6 set\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 , \cf10 \strokec10 playersAll\cf4 \strokec4 );\cb1 \
+\cb3     \cf6 \strokec6 closeModal\cf4 \strokec4 ();\cb1 \
+\cb3     \cf2 \strokec2 // show a pulsing toast confirmation for donations\cf4 \cb1 \strokec4 \
+\cb3     \cf6 \strokec6 showToast\cf4 \strokec4 (\cf12 \strokec12 'Thank you! Donation recorded.'\cf4 \strokec4 , \{ \cf8 \strokec8 pulse:\cf4 \strokec4  \cf5 \strokec5 true\cf4 \strokec4  \});\cb1 \
+\cb3     \cf2 \strokec2 // re-open the player page to refresh progress UI\cf4 \cb1 \strokec4 \
+\cb3     \cf6 \strokec6 setTimeout\cf4 \strokec4 (()\cf5 \strokec5 =>\cf4 \strokec4  \cf6 \strokec6 openPlayerPage\cf4 \strokec4 (\cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4 ), \cf9 \strokec9 200\cf4 \strokec4 );\cb1 \
+\cb3     \cf2 \strokec2 // Simulate email sending using mailto (donor confirmation) and mailto to player (notification)\cf4 \cb1 \strokec4 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4 (\cf10 \strokec10 email\cf4 \strokec4 )\{\cb1 \
+\cb3       \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 subject\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 encodeURIComponent\cf4 \strokec4 (\cf12 \strokec12 'Thank you for your donation'\cf4 \strokec4 );\cb1 \
+\cb3       \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 body\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 encodeURIComponent\cf4 \strokec4 (\cf12 \strokec12 `Thank you for donating $\cf5 \strokec5 $\{\cf10 \strokec10 amt\cf5 \strokec5 \}\cf12 \strokec12  to \cf5 \strokec5 $\{\cf10 \strokec10 p\cf7 \strokec7 .\cf8 \strokec8 firstName\cf5 \strokec5 \}\cf12 \strokec12  \cf5 \strokec5 $\{\cf10 \strokec10 p\cf7 \strokec7 .\cf8 \strokec8 lastName\cf5 \strokec5 \}\cf12 \strokec12  (\cf5 \strokec5 $\{\cf10 \strokec10 t\cf7 \strokec7 .\cf8 \strokec8 name\cf5 \strokec5 \}\cf12 \strokec12 ).`\cf4 \strokec4 );\cb1 \
+\cb3       \cf2 \strokec2 // open mailto in new tab (user will send)\cf4 \cb1 \strokec4 \
+\cb3       \cf8 \strokec8 window\cf4 \strokec4 .\cf8 \strokec8 location\cf4 \strokec4 .\cf8 \strokec8 href\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 `mailto:\cf5 \strokec5 $\{\cf10 \strokec10 email\cf5 \strokec5 \}\cf12 \strokec12 ?subject=\cf5 \strokec5 $\{\cf10 \strokec10 subject\cf5 \strokec5 \}\cf12 \strokec12 &body=\cf5 \strokec5 $\{\cf10 \strokec10 body\cf5 \strokec5 \}\cf12 \strokec12 `\cf4 \strokec4 ;\cb1 \
+\cb3     \}\cb1 \
+\cb3     \cf2 \strokec2 // notify player (if not anonymous send donor info; otherwise name/email hidden)\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 playerNotify\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 encodeURIComponent\cf4 \strokec4 (\cf12 \strokec12 `Donation: $\cf5 \strokec5 $\{\cf10 \strokec10 amt\cf5 \strokec5 \}\cf12 \strokec12  to \cf5 \strokec5 $\{\cf10 \strokec10 t\cf7 \strokec7 .\cf8 \strokec8 name\cf5 \strokec5 \}\cf12 \strokec12  by \cf5 \strokec5 $\{\cf10 \strokec10 anon\cf7 \strokec7  ? \cf12 \strokec12 'Anonymous'\cf7 \strokec7  : \cf10 \strokec10 name\cf5 \strokec5 \}\cf12 \strokec12  \cf5 \strokec5 $\{\cf10 \strokec10 anon\cf7 \strokec7  ? \cf12 \strokec12 ''\cf7 \strokec7  : \cf12 \strokec12 '('\cf7 \strokec7 +\cf10 \strokec10 email\cf7 \strokec7 +\cf12 \strokec12 ')'\cf5 \strokec5 \}\cf14 \strokec14 \\n\cf12 \strokec12 Message: \cf5 \strokec5 $\{\cf10 \strokec10 msg\cf5 \strokec5 \}\cf12 \strokec12 `\cf4 \strokec4 );\cb1 \
+\cb3     \cf8 \strokec8 window\cf4 \strokec4 .\cf6 \strokec6 open\cf4 \strokec4 (\cf12 \strokec12 `mailto:\cf5 \strokec5 $\{\cf10 \strokec10 p\cf7 \strokec7 .\cf8 \strokec8 email\cf5 \strokec5 \}\cf12 \strokec12 ?subject=\cf5 \strokec5 $\{\cf6 \strokec6 encodeURIComponent\cf7 \strokec7 (\cf12 \strokec12 'New donation received'\cf7 \strokec7 )\cf5 \strokec5 \}\cf12 \strokec12 &body=\cf5 \strokec5 $\{\cf10 \strokec10 playerNotify\cf5 \strokec5 \}\cf12 \strokec12 `\cf4 \strokec4 );\cb1 \
+\cb3   \});\cb1 \
+\cb3   \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#closeModal'\cf4 \strokec4 ).\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf6 \strokec6 closeModal\cf4 \strokec4 );\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 // --- Dashboard and tagging ---\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 openDashboard\cf4 \strokec4 ()\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf7 \strokec7 !\cf8 \strokec8 currentUserId\cf4 \strokec4 )\{ \cf6 \strokec6 alert\cf4 \strokec4 (\cf12 \strokec12 'Please log in or register'\cf4 \strokec4 ); \cf11 \strokec11 return\cf4 \strokec4 ; \}\cb1 \
+\cb3   \cf10 \strokec10 home\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 add\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 ); \cf10 \strokec10 playerPage\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 add\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 ); \cf10 \strokec10 dashboard\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 remove\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 ); \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 p\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4 .\cf6 \strokec6 find\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf8 \strokec8 currentUserId\cf4 \strokec4 ); \cf11 \strokec11 if\cf4 \strokec4 (\cf7 \strokec7 !\cf10 \strokec10 p\cf4 \strokec4 ) \cf11 \strokec11 return\cf4 \strokec4 ;\cb1 \
+\cb3   \cf6 \strokec6 populateProfileForm\cf4 \strokec4 (\cf10 \strokec10 p\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 renderDashboardImage\cf4 \strokec4 (\cf10 \strokec10 p\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 renderDonationSummary\cf4 \strokec4 (\cf10 \strokec10 p\cf4 \strokec4 );\cb1 \
+\cb3   \cf2 \strokec2 // attach pointer listeners for bank items (smooth dragging)\cf4 \cb1 \strokec4 \
+\cb3   \cf6 \strokec6 attachBankPointerListeners\cf4 \strokec4 ();\cb1 \
+\cb3   \cf2 \strokec2 // ensure any bank items have tooltips (in case tags were added)\cf4 \cb1 \strokec4 \
+\cb3   \cf6 \strokec6 ensureBankTooltips\cf4 \strokec4 ();\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 populateProfileForm\cf4 \strokec4 (\cf8 \strokec8 p\cf4 \strokec4 )\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf10 \strokec10 firstNameInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 firstName\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf12 \strokec12 ''\cf4 \strokec4 ; \cf10 \strokec10 lastNameInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 lastName\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf12 \strokec12 ''\cf4 \strokec4 ; \cf10 \strokec10 emailInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 email\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf12 \strokec12 ''\cf4 \strokec4 ; \cf10 \strokec10 hometownInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 hometown\cf7 \strokec7 ||\cf12 \strokec12 ''\cf4 \strokec4 ; \cf10 \strokec10 teamInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 team\cf7 \strokec7 ||\cf12 \strokec12 ''\cf4 \strokec4 ; \cf10 \strokec10 descriptionInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 description\cf7 \strokec7 ||\cf12 \strokec12 ''\cf4 \strokec4 ;\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 saveProfile\cf4 \strokec4 ()\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 ); \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 p\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4 .\cf6 \strokec6 find\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf8 \strokec8 currentUserId\cf4 \strokec4 );\cb1 \
+\cb3   \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 firstName\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 firstNameInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 (); \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 lastName\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 lastNameInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 (); \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 email\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 emailInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 (); \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 hometown\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 hometownInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 (); \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 team\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 teamInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 (); \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 description\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 descriptionInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 ();\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 idx\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4 .\cf6 \strokec6 findIndex\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4 ); \cf10 \strokec10 players\cf4 \strokec4 [\cf10 \strokec10 idx\cf4 \strokec4 ] \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 p\cf4 \strokec4 ; \cf10 \strokec10 storage\cf4 \strokec4 .\cf6 \strokec6 set\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 , \cf10 \strokec10 players\cf4 \strokec4 ); \cf6 \strokec6 showToast\cf4 \strokec4 (\cf12 \strokec12 'Profile saved'\cf4 \strokec4 ); \cf6 \strokec6 renderPlayerList\cf4 \strokec4 ();\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 onImageSelected\cf4 \strokec4 (\cf8 \strokec8 e\cf4 \strokec4 )\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 file\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 e\cf4 \strokec4 .\cf8 \strokec8 target\cf4 \strokec4 .\cf8 \strokec8 files\cf4 \strokec4 [\cf9 \strokec9 0\cf4 \strokec4 ]; \cf11 \strokec11 if\cf4 \strokec4 (\cf7 \strokec7 !\cf10 \strokec10 file\cf4 \strokec4 ) \cf11 \strokec11 return\cf4 \strokec4 ;\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 reader\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf5 \strokec5 new\cf4 \strokec4  \cf13 \strokec13 FileReader\cf4 \strokec4 (); \cf10 \strokec10 reader\cf4 \strokec4 .\cf6 \strokec6 onload\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 ev\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 data\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 ev\cf4 \strokec4 .\cf10 \strokec10 target\cf4 \strokec4 .\cf10 \strokec10 result\cf4 \strokec4 ; \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 ); \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 p\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4 .\cf6 \strokec6 find\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf8 \strokec8 currentUserId\cf4 \strokec4 );\cb1 \
+\cb3     \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 photoDataUrl\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 data\cf4 \strokec4 ; \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 idx\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4 .\cf6 \strokec6 findIndex\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4 ); \cf10 \strokec10 players\cf4 \strokec4 [\cf10 \strokec10 idx\cf4 \strokec4 ] \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 p\cf4 \strokec4 ; \cf10 \strokec10 storage\cf4 \strokec4 .\cf6 \strokec6 set\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 , \cf10 \strokec10 players\cf4 \strokec4 );\cb1 \
+\cb3     \cf6 \strokec6 renderDashboardImage\cf4 \strokec4 (\cf10 \strokec10 p\cf4 \strokec4 ); \cf6 \strokec6 renderPlayerList\cf4 \strokec4 ();\cb1 \
+\cb3   \}; \cf10 \strokec10 reader\cf4 \strokec4 .\cf6 \strokec6 readAsDataURL\cf4 \strokec4 (\cf10 \strokec10 file\cf4 \strokec4 );\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 renderDashboardImage\cf4 \strokec4 (\cf8 \strokec8 p\cf4 \strokec4 )\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf10 \strokec10 imgCanvas\cf4 \strokec4 .\cf8 \strokec8 innerHTML\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 ''\cf4 \strokec4 ;\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 photoDataUrl\cf4 \strokec4 ) \cf10 \strokec10 imgCanvas\cf4 \strokec4 .\cf8 \strokec8 innerHTML\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 `<img src="\cf5 \strokec5 $\{\cf8 \strokec8 p\cf7 \strokec7 .\cf8 \strokec8 photoDataUrl\cf5 \strokec5 \}\cf12 \strokec12 " />`\cf4 \strokec4 ;\cb1 \
+\cb3   \cf2 \strokec2 // Tags are no longer rendered as floating elements on the image.\cf4 \cb1 \strokec4 \
+\cb3   \cf2 \strokec2 // Equipment and prices are managed exclusively through the side bank and synced via "Save Changes".\cf4 \cb1 \strokec4 \
+\
+\cb3   \cf2 \strokec2 // Image area is now decorative only; clicking does not create floating tags.\cf4 \cb1 \strokec4 \
+\cb3   \cf2 \strokec2 // Keep the image display but disable click-to-add behavior.\cf4 \cb1 \strokec4 \
+\cb3   \cf10 \strokec10 imgCanvas\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 e\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3     \cf2 \strokec2 // intentionally empty: bank-driven equipment only\cf4 \cb1 \strokec4 \
+\cb3   \});\cb1 \
+\cb3   \cf2 \strokec2 // re-attach bank listeners (in case of re-render)\cf4 \cb1 \strokec4 \
+\cb3   \cf6 \strokec6 attachBankPointerListeners\cf4 \strokec4 ();\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 // Bank pointer listeners removed in this workflow. Provide a no-op to avoid runtime errors.\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 attachBankPointerListeners\cf4 \strokec4 ()\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf2 \strokec2 // intentionally empty: side bank is static and non-draggable in the current UX\cf4 \cb1 \strokec4 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 // Pointer drag helpers\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 // Floating tag drag logic removed. Equipment positions are no longer stored via on-image interaction.\cf4 \cb1 \strokec4 \
+\
+\
+\cf2 \cb3 \strokec2 // Save all changes (tag positions and profile fields)\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 saveAllChanges\cf4 \strokec4 ()\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf7 \strokec7 !\cf8 \strokec8 currentUserId\cf4 \strokec4 ) \cf11 \strokec11 return\cf4 \strokec4 ;\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 p\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4 .\cf6 \strokec6 find\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf8 \strokec8 currentUserId\cf4 \strokec4 );\cb1 \
+\cb3   \cf2 \strokec2 // profile fields\cf4 \cb1 \strokec4 \
+\cb3   \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 firstName\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 firstNameInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 ();\cb1 \
+\cb3   \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 lastName\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 lastNameInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 ();\cb1 \
+\cb3   \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 email\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 emailInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 ();\cb1 \
+\cb3   \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 hometown\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 hometownInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 ();\cb1 \
+\cb3   \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 team\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 teamInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 ();\cb1 \
+\cb3   \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 description\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 descriptionInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 ();\cb1 \
+\
+\cb3   \cf2 \strokec2 // Sync equipment bank items and prices to tags\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 bankItems\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 document\cf4 \strokec4 .\cf6 \strokec6 querySelectorAll\cf4 \strokec4 (\cf12 \strokec12 '.side-bank .bank-item'\cf4 \strokec4 );\cb1 \
+\cb3   \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  [];\cb1 \
+\cb3   \cf10 \strokec10 bankItems\cf4 \strokec4 .\cf6 \strokec6 forEach\cf4 \strokec4 (\cf8 \strokec8 b\cf4 \strokec4  \cf5 \strokec5 =>\cf4 \strokec4  \{\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 name\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 b\cf4 \strokec4 .\cf8 \strokec8 dataset\cf4 \strokec4 .\cf8 \strokec8 name\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf8 \strokec8 b\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 ();\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 priceInput\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 b\cf4 \strokec4 .\cf6 \strokec6 querySelector\cf4 \strokec4 (\cf12 \strokec12 '.price-input'\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 price\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 priceInput\cf4 \strokec4  \cf7 \strokec7 ?\cf4 \strokec4  \cf13 \strokec13 Number\cf4 \strokec4 (\cf10 \strokec10 priceInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 ) \cf7 \strokec7 ||\cf4 \strokec4  \cf9 \strokec9 1\cf4 \strokec4  \cf7 \strokec7 :\cf4 \strokec4  \cf9 \strokec9 1\cf4 \strokec4 ;\cb1 \
+\cb3     \cf5 \strokec5 let\cf4 \strokec4  \cf8 \strokec8 tag\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4 .\cf6 \strokec6 find\cf4 \strokec4 (\cf8 \strokec8 t\cf4 \strokec4  \cf5 \strokec5 =>\cf4 \strokec4  (\cf8 \strokec8 t\cf4 \strokec4 .\cf8 \strokec8 name\cf7 \strokec7 ||\cf12 \strokec12 ''\cf4 \strokec4 ).\cf6 \strokec6 toLowerCase\cf4 \strokec4 () \cf7 \strokec7 ===\cf4 \strokec4  \cf8 \strokec8 name\cf4 \strokec4 .\cf6 \strokec6 toLowerCase\cf4 \strokec4 ());\cb1 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 tag\cf4 \strokec4 ) \{\cb1 \
+\cb3       \cf8 \strokec8 tag\cf4 \strokec4 .\cf8 \strokec8 price\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 price\cf4 \strokec4 ;\cb1 \
+\cb3     \} \cf11 \strokec11 else\cf4 \strokec4  \{\cb1 \
+\cb3       \cf2 \strokec2 // Add missing equipment as a tag, default position center\cf4 \cb1 \strokec4 \
+\cb3       \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4 .\cf6 \strokec6 push\cf4 \strokec4 (\{\cf8 \strokec8 id:\cf6 \strokec6 uid\cf4 \strokec4 (), \cf8 \strokec8 name\cf4 \strokec4 , \cf8 \strokec8 price\cf4 \strokec4 , \cf8 \strokec8 x:\cf9 \strokec9 0.5\cf4 \strokec4 , \cf8 \strokec8 y:\cf9 \strokec9 0.5\cf4 \strokec4 , \cf8 \strokec8 raised:\cf9 \strokec9 0\cf4 \strokec4 \});\cb1 \
+\cb3     \}\cb1 \
+\cb3   \});\cb1 \
+\
+\cb3   \cf2 \strokec2 // tags positions are already committed on pointerup; just persist the model\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 idx\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 players\cf4 \strokec4 .\cf6 \strokec6 findIndex\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4 );\cb1 \
+\cb3   \cf8 \strokec8 players\cf4 \strokec4 [\cf8 \strokec8 idx\cf4 \strokec4 ] \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 ;\cb1 \
+\cb3   \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 set\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 , \cf8 \strokec8 players\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 showToast\cf4 \strokec4 (\cf12 \strokec12 'Changes saved'\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 renderPlayerList\cf4 \strokec4 ();\cb1 \
+\cb3   \cf2 \strokec2 // Ensure tooltips remain present after dynamic updates\cf4 \cb1 \strokec4 \
+\cb3   \cf6 \strokec6 ensureBankTooltips\cf4 \strokec4 ();\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 // Ensure each bank-item has a tooltip node with helpful text\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 ensureBankTooltips\cf4 \strokec4 ()\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 bankItems\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 document\cf4 \strokec4 .\cf6 \strokec6 querySelectorAll\cf4 \strokec4 (\cf12 \strokec12 '.side-bank .bank-item'\cf4 \strokec4 );\cb1 \
+\cb3   \cf8 \strokec8 bankItems\cf4 \strokec4 .\cf6 \strokec6 forEach\cf4 \strokec4 (\cf8 \strokec8 b\cf4 \strokec4  \cf5 \strokec5 =>\cf4 \strokec4  \{\cb1 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 b\cf4 \strokec4 .\cf6 \strokec6 querySelector\cf4 \strokec4 (\cf12 \strokec12 '.tooltip'\cf4 \strokec4 )) \cf11 \strokec11 return\cf4 \strokec4 ;\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 name\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 b\cf4 \strokec4 .\cf8 \strokec8 dataset\cf4 \strokec4 .\cf8 \strokec8 name\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf8 \strokec8 b\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 ();\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 tip\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 document\cf4 \strokec4 .\cf6 \strokec6 createElement\cf4 \strokec4 (\cf12 \strokec12 'span'\cf4 \strokec4 ); \cf8 \strokec8 tip\cf4 \strokec4 .\cf8 \strokec8 className\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 'tooltip'\cf4 \strokec4 ;\cb1 \
+\cb3     \cf8 \strokec8 tip\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 `Price to fully fund this item: $\cf5 \strokec5 $\{\cf7 \strokec7 (\cf8 \strokec8 b\cf7 \strokec7 .\cf6 \strokec6 querySelector\cf7 \strokec7 (\cf12 \strokec12 '.price-input'\cf7 \strokec7 ) ? \cf6 \strokec6 Number\cf7 \strokec7 (\cf8 \strokec8 b\cf7 \strokec7 .\cf6 \strokec6 querySelector\cf7 \strokec7 (\cf12 \strokec12 '.price-input'\cf7 \strokec7 ).\cf8 \strokec8 value\cf7 \strokec7 ) : \cf12 \strokec12 ''\cf7 \strokec7 )\cf5 \strokec5 \}\cf12 \strokec12 `\cf4 \strokec4 ;\cb1 \
+\cb3     \cf8 \strokec8 b\cf4 \strokec4 .\cf6 \strokec6 appendChild\cf4 \strokec4 (\cf8 \strokec8 tip\cf4 \strokec4 );\cb1 \
+\cb3   \});\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 // Restore texture preference from localStorage and apply\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 restoreTexturePref\cf4 \strokec4 ()\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf11 \strokec11 try\cf4 \strokec4 \{\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 raw\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 localStorage\cf4 \strokec4 .\cf6 \strokec6 getItem\cf4 \strokec4 (\cf12 \strokec12 'textureOn'\cf4 \strokec4 );\cb1 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 raw\cf4 \strokec4  \cf7 \strokec7 ===\cf4 \strokec4  \cf5 \strokec5 null\cf4 \strokec4 ) \cf11 \strokec11 return\cf4 \strokec4 ; \cf2 \strokec2 // default keep texture\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 on\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 JSON\cf4 \strokec4 .\cf6 \strokec6 parse\cf4 \strokec4 (\cf8 \strokec8 raw\cf4 \strokec4 );\cb1 \
+\cb3     \cf8 \strokec8 document\cf4 \strokec4 .\cf8 \strokec8 body\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 toggle\cf4 \strokec4 (\cf12 \strokec12 'texture-off'\cf4 \strokec4 , \cf7 \strokec7 !\cf8 \strokec8 on\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 btn\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#btnTextureToggle'\cf4 \strokec4 ); \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 btn\cf4 \strokec4 ) \cf8 \strokec8 btn\cf4 \strokec4 .\cf6 \strokec6 setAttribute\cf4 \strokec4 (\cf12 \strokec12 'aria-pressed'\cf4 \strokec4 , \cf8 \strokec8 on\cf4 \strokec4  \cf7 \strokec7 ?\cf4 \strokec4  \cf12 \strokec12 'true'\cf4 \strokec4  \cf7 \strokec7 :\cf4 \strokec4  \cf12 \strokec12 'false'\cf4 \strokec4 );\cb1 \
+\cb3   \}\cf11 \strokec11 catch\cf4 \strokec4 (\cf8 \strokec8 err\cf4 \strokec4 )\{ \cf2 \strokec2 /* ignore */\cf4 \strokec4  \}\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 clearAllTags\cf4 \strokec4 ()\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf7 \strokec7 !\cf8 \strokec8 currentUserId\cf4 \strokec4 ) \cf11 \strokec11 return\cf4 \strokec4 ; \cf11 \strokec11 if\cf4 \strokec4 (\cf7 \strokec7 !\cf6 \strokec6 confirm\cf4 \strokec4 (\cf12 \strokec12 'Remove all tags for this player? This cannot be undone.'\cf4 \strokec4 )) \cf11 \strokec11 return\cf4 \strokec4 ;\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 ); \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 p\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 players\cf4 \strokec4 .\cf6 \strokec6 find\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf8 \strokec8 currentUserId\cf4 \strokec4 ); \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  []; \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 idx\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 players\cf4 \strokec4 .\cf6 \strokec6 findIndex\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4 ); \cf8 \strokec8 players\cf4 \strokec4 [\cf8 \strokec8 idx\cf4 \strokec4 ] \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 ; \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 set\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 , \cf8 \strokec8 players\cf4 \strokec4 ); \cf6 \strokec6 renderDashboardImage\cf4 \strokec4 (\cf8 \strokec8 p\cf4 \strokec4 ); \cf6 \strokec6 renderPlayerList\cf4 \strokec4 (); \cf6 \strokec6 showToast\cf4 \strokec4 (\cf12 \strokec12 'All tags cleared'\cf4 \strokec4 );\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 createTagEditing\cf4 \strokec4 (\cf8 \strokec8 x\cf7 \strokec7 =\cf9 \strokec9 0.5\cf4 \strokec4 ,\cf8 \strokec8 y\cf7 \strokec7 =\cf9 \strokec9 0.5\cf4 \strokec4 )\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf2 \strokec2 // open small modal to create a tag at position\cf4 \cb1 \strokec4 \
+\cb3   \cf6 \strokec6 showModal\cf4 \strokec4 (\cf12 \strokec12 `<div class="card"><h3>Add Tag</h3>\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf12 \cb3 \strokec12     <div><label for="tName">Name</label><input id="tName" /></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div><label for="tPrice">Price (USD)</label><input id="tPrice" type="number" value="50" /></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div class="actions"><button id="closeModal" class="btn ghost">Cancel</button><button id="doAddTag" class="btn primary">Add</button></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12   </div>`\cf4 \strokec4 );\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#doAddTag'\cf4 \strokec4 ).\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , ()\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 name\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#tName'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 (); \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 price\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 Number\cf4 \strokec4 (\cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#tPrice'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 )\cf7 \strokec7 ||\cf9 \strokec9 0\cf4 \strokec4 ; \cf11 \strokec11 if\cf4 \strokec4 (\cf7 \strokec7 !\cf8 \strokec8 name\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf8 \strokec8 price\cf7 \strokec7 <=\cf9 \strokec9 0\cf4 \strokec4 )\{ \cf6 \strokec6 alert\cf4 \strokec4 (\cf12 \strokec12 'Enter name and price'\cf4 \strokec4 ); \cf11 \strokec11 return\cf4 \strokec4 ; \}\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 ); \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 p\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 players\cf4 \strokec4 .\cf6 \strokec6 find\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf8 \strokec8 currentUserId\cf4 \strokec4 );\cb1 \
+\cb3     \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  [];\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 exists\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4 .\cf6 \strokec6 some\cf4 \strokec4 (\cf8 \strokec8 t\cf5 \strokec5 =>\cf4 \strokec4  (\cf8 \strokec8 t\cf4 \strokec4 .\cf8 \strokec8 name\cf7 \strokec7 ||\cf12 \strokec12 ''\cf4 \strokec4 ).\cf6 \strokec6 toLowerCase\cf4 \strokec4 () \cf7 \strokec7 ===\cf4 \strokec4  (\cf8 \strokec8 name\cf7 \strokec7 ||\cf12 \strokec12 ''\cf4 \strokec4 ).\cf6 \strokec6 toLowerCase\cf4 \strokec4 ());\cb1 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 exists\cf4 \strokec4 )\{ \cf6 \strokec6 alert\cf4 \strokec4 (\cf12 \strokec12 'A tag for this item already exists. Remove it first if you want to add a new one.'\cf4 \strokec4 ); \cf11 \strokec11 return\cf4 \strokec4 ; \}\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 tag\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \{\cf8 \strokec8 id:\cf6 \strokec6 uid\cf4 \strokec4 (), \cf8 \strokec8 name\cf4 \strokec4 , \cf8 \strokec8 price\cf4 \strokec4 , \cf8 \strokec8 x\cf4 \strokec4 , \cf8 \strokec8 y\cf4 \strokec4 , \cf8 \strokec8 raised:\cf9 \strokec9 0\cf4 \strokec4 \}; \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4 .\cf6 \strokec6 push\cf4 \strokec4 (\cf8 \strokec8 tag\cf4 \strokec4 ); \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 idx\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 players\cf4 \strokec4 .\cf6 \strokec6 findIndex\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4 ); \cf8 \strokec8 players\cf4 \strokec4 [\cf8 \strokec8 idx\cf4 \strokec4 ]\cf7 \strokec7 =\cf8 \strokec8 p\cf4 \strokec4 ; \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 set\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 , \cf8 \strokec8 players\cf4 \strokec4 ); \cf6 \strokec6 closeModal\cf4 \strokec4 (); \cf6 \strokec6 renderDashboardImage\cf4 \strokec4 (\cf8 \strokec8 p\cf4 \strokec4 ); \cf6 \strokec6 renderPlayerList\cf4 \strokec4 ();\cb1 \
+\cb3   \});\cb1 \
+\cb3   \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#closeModal'\cf4 \strokec4 ).\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 closeModal\cf4 \strokec4 );\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 editTag\cf4 \strokec4 (\cf8 \strokec8 playerId\cf4 \strokec4 , \cf8 \strokec8 tagId\cf4 \strokec4 )\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 players\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 get\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 ); \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 p\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 players\cf4 \strokec4 .\cf6 \strokec6 find\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf8 \strokec8 playerId\cf4 \strokec4 );\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 t\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4 .\cf6 \strokec6 find\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 ===\cf8 \strokec8 tagId\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 showModal\cf4 \strokec4 (\cf12 \strokec12 `<div class="card"><h3>Edit Tag</h3>\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf12 \cb3 \strokec12     <div><label for="tName">Name</label><input id="tName" value="\cf5 \strokec5 $\{\cf8 \strokec8 t\cf7 \strokec7 .\cf8 \strokec8 name\cf5 \strokec5 \}\cf12 \strokec12 " /></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div><label for="tPrice">Price</label><input id="tPrice" type="number" value="\cf5 \strokec5 $\{\cf8 \strokec8 t\cf7 \strokec7 .\cf8 \strokec8 price\cf5 \strokec5 \}\cf12 \strokec12 " /></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     <div class="actions"><button id="doDeleteTag" class="btn ghost">Delete</button><button id="closeModal" class="btn ghost">Cancel</button><button id="doSaveTag" class="btn primary">Save</button></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12   </div>`\cf4 \strokec4 );\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#doSaveTag'\cf4 \strokec4 ).\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , ()\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3     \cf8 \strokec8 t\cf4 \strokec4 .\cf8 \strokec8 name\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#tName'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 (); \cf8 \strokec8 t\cf4 \strokec4 .\cf8 \strokec8 price\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 Number\cf4 \strokec4 (\cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#tPrice'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 )\cf7 \strokec7 ||\cf9 \strokec9 0\cf4 \strokec4 ; \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 set\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 , \cf8 \strokec8 players\cf4 \strokec4 ); \cf6 \strokec6 closeModal\cf4 \strokec4 (); \cf6 \strokec6 renderDashboardImage\cf4 \strokec4 (\cf8 \strokec8 p\cf4 \strokec4 ); \cf6 \strokec6 renderPlayerList\cf4 \strokec4 ();\cb1 \
+\cb3   \});\cb1 \
+\cb3   \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#doDeleteTag'\cf4 \strokec4 ).\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , ()\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4 (\cf7 \strokec7 !\cf6 \strokec6 confirm\cf4 \strokec4 (\cf12 \strokec12 'Delete this tag?'\cf4 \strokec4 )) \cf11 \strokec11 return\cf4 \strokec4 ; \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4 .\cf6 \strokec6 filter\cf4 \strokec4 (\cf8 \strokec8 x\cf5 \strokec5 =>\cf8 \strokec8 x\cf4 \strokec4 .\cf8 \strokec8 id\cf7 \strokec7 !==\cf8 \strokec8 tagId\cf4 \strokec4 ); \cf8 \strokec8 storage\cf4 \strokec4 .\cf6 \strokec6 set\cf4 \strokec4 (\cf12 \strokec12 'players'\cf4 \strokec4 , \cf8 \strokec8 players\cf4 \strokec4 ); \cf6 \strokec6 closeModal\cf4 \strokec4 (); \cf6 \strokec6 renderDashboardImage\cf4 \strokec4 (\cf8 \strokec8 p\cf4 \strokec4 ); \cf6 \strokec6 renderPlayerList\cf4 \strokec4 ();\cb1 \
+\cb3   \});\cb1 \
+\cb3   \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#closeModal'\cf4 \strokec4 ).\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , \cf8 \strokec8 closeModal\cf4 \strokec4 );\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 renderDonationSummary\cf4 \strokec4 (\cf8 \strokec8 p\cf4 \strokec4 )\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf8 \strokec8 donationSummary\cf4 \strokec4 .\cf8 \strokec8 innerHTML\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 ''\cf4 \strokec4 ;\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 total\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  (\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 donations\cf7 \strokec7 ||\cf4 \strokec4 []).\cf6 \strokec6 reduce\cf4 \strokec4 ((\cf8 \strokec8 s\cf4 \strokec4 ,\cf8 \strokec8 d\cf4 \strokec4 )\cf5 \strokec5 =>\cf4 \strokec4  \cf8 \strokec8 s\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf8 \strokec8 d\cf4 \strokec4 .\cf8 \strokec8 amount\cf4 \strokec4 , \cf9 \strokec9 0\cf4 \strokec4 );\cb1 \
+\cb3   \cf8 \strokec8 donationSummary\cf4 \strokec4 .\cf8 \strokec8 innerHTML\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 `<div>Total raised: $\cf5 \strokec5 $\{\cf8 \strokec8 total\cf5 \strokec5 \}\cf12 \strokec12 </div><h4>History</h4>`\cf4 \strokec4 ;\cb1 \
+\cb3   (\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 donations\cf7 \strokec7 ||\cf4 \strokec4 []).\cf6 \strokec6 slice\cf4 \strokec4 ().\cf6 \strokec6 reverse\cf4 \strokec4 ().\cf6 \strokec6 forEach\cf4 \strokec4 (\cf8 \strokec8 d\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3     \cf2 \strokec2 // try to resolve the equipment name from tagId\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 tag\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  (\cf8 \strokec8 p\cf4 \strokec4 .\cf8 \strokec8 tags\cf7 \strokec7 ||\cf4 \strokec4 []).\cf6 \strokec6 find\cf4 \strokec4 (\cf8 \strokec8 t\cf4 \strokec4  \cf5 \strokec5 =>\cf4 \strokec4  \cf8 \strokec8 t\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4  \cf7 \strokec7 ===\cf4 \strokec4  \cf8 \strokec8 d\cf4 \strokec4 .\cf8 \strokec8 tagId\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 itemName\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 tag\cf4 \strokec4  \cf7 \strokec7 ?\cf4 \strokec4  \cf8 \strokec8 tag\cf4 \strokec4 .\cf8 \strokec8 name\cf4 \strokec4  \cf7 \strokec7 :\cf4 \strokec4  (\cf8 \strokec8 d\cf4 \strokec4 .\cf8 \strokec8 tagName\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf12 \strokec12 'Unknown item'\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 el\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 document\cf4 \strokec4 .\cf6 \strokec6 createElement\cf4 \strokec4 (\cf12 \strokec12 'div'\cf4 \strokec4 ); \cf8 \strokec8 el\cf4 \strokec4 .\cf8 \strokec8 className\cf7 \strokec7 =\cf12 \strokec12 'donation-item'\cf4 \strokec4 ;\cb1 \
+\cb3     \cf8 \strokec8 el\cf4 \strokec4 .\cf8 \strokec8 innerHTML\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 `<div>\cf5 \strokec5 $\{\cf8 \strokec8 d\cf7 \strokec7 .\cf8 \strokec8 name\cf5 \strokec5 \}\cf12 \strokec12  \'97 $\cf5 \strokec5 $\{\cf8 \strokec8 d\cf7 \strokec7 .\cf8 \strokec8 amount\cf5 \strokec5 \}\cf12 \strokec12  <span style="color:#666;margin-left:8px;font-size:13px">(\cf5 \strokec5 $\{\cf8 \strokec8 itemName\cf5 \strokec5 \}\cf12 \strokec12 )</span></div><div>\cf5 \strokec5 $\{new\cf7 \strokec7  \cf6 \strokec6 Date\cf7 \strokec7 (\cf8 \strokec8 d\cf7 \strokec7 .\cf8 \strokec8 createdAt\cf7 \strokec7 ).\cf6 \strokec6 toLocaleString\cf7 \strokec7 ()\cf5 \strokec5 \}\cf12 \strokec12 </div>`\cf4 \strokec4 ;\cb1 \
+\cb3     \cf8 \strokec8 donationSummary\cf4 \strokec4 .\cf6 \strokec6 appendChild\cf4 \strokec4 (\cf8 \strokec8 el\cf4 \strokec4 );\cb1 \
+\cb3   \});\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 switchTab\cf4 \strokec4 (\cf8 \strokec8 tab\cf4 \strokec4 )\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf8 \strokec8 tabs\cf4 \strokec4 .\cf6 \strokec6 forEach\cf4 \strokec4 (\cf8 \strokec8 b\cf5 \strokec5 =>\cf4 \strokec4  \cf8 \strokec8 b\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 toggle\cf4 \strokec4 (\cf12 \strokec12 'active'\cf4 \strokec4 , \cf8 \strokec8 b\cf4 \strokec4 .\cf8 \strokec8 dataset\cf4 \strokec4 .\cf8 \strokec8 tab\cf7 \strokec7 ===\cf8 \strokec8 tab\cf4 \strokec4 ));\cb1 \
+\cb3   \cf2 \strokec2 // 'equipment' shows the #tabProfile pane (kept the id for backward compatibility)\cf4 \cb1 \strokec4 \
+\cb3   \cf8 \strokec8 tabProfile\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 toggle\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 , \cf8 \strokec8 tab\cf7 \strokec7 !==\cf12 \strokec12 'equipment'\cf4 \strokec4 );\cb1 \
+\cb3   \cf10 \strokec10 tabDonations\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 toggle\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 , \cf8 \strokec8 tab\cf7 \strokec7 !==\cf12 \strokec12 'donations'\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf10 \strokec10 tabProfileInfo\cf4 \strokec4 ) \cf10 \strokec10 tabProfileInfo\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 toggle\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 , \cf8 \strokec8 tab\cf7 \strokec7 !==\cf12 \strokec12 'profile'\cf4 \strokec4 );\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 // Modal helpers\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 showModal\cf4 \strokec4 (\cf8 \strokec8 html\cf4 \strokec4 )\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf2 \strokec2 // only open modal when we have HTML content\cf4 \cb1 \strokec4 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf7 \strokec7 !\cf8 \strokec8 html\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf5 \strokec5 typeof\cf4 \strokec4  \cf8 \strokec8 html\cf4 \strokec4  \cf7 \strokec7 !==\cf4 \strokec4  \cf12 \strokec12 'string'\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf8 \strokec8 html\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 () \cf7 \strokec7 ===\cf4 \strokec4  \cf12 \strokec12 ''\cf4 \strokec4 ) \cf11 \strokec11 return\cf4 \strokec4 ;\cb1 \
+\cb3   \cf10 \strokec10 modal\cf4 \strokec4 .\cf8 \strokec8 innerHTML\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 html\cf4 \strokec4 ;\cb1 \
+\cb3   \cf2 \strokec2 // make visibility deterministic via inline style\cf4 \cb1 \strokec4 \
+\cb3   \cf10 \strokec10 modal\cf4 \strokec4 .\cf8 \strokec8 style\cf4 \strokec4 .\cf8 \strokec8 display\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 'flex'\cf4 \strokec4 ;\cb1 \
+\cb3   \cf10 \strokec10 modal\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 remove\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 );\cb1 \
+\cb3   \cf2 \strokec2 // focus first input inside modal for better UX\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 firstInput\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf10 \strokec10 modal\cf4 \strokec4 .\cf6 \strokec6 querySelector\cf4 \strokec4 (\cf12 \strokec12 'input, textarea, button'\cf4 \strokec4 );\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf10 \strokec10 firstInput\cf4 \strokec4 ) \cf10 \strokec10 firstInput\cf4 \strokec4 .\cf6 \strokec6 focus\cf4 \strokec4 ();\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 closeModal\cf4 \strokec4 ()\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf10 \strokec10 modal\cf4 \strokec4 .\cf8 \strokec8 innerHTML\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 ''\cf4 \strokec4 ;\cb1 \
+\cb3   \cf10 \strokec10 modal\cf4 \strokec4 .\cf8 \strokec8 style\cf4 \strokec4 .\cf8 \strokec8 display\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 'none'\cf4 \strokec4 ;\cb1 \
+\cb3   \cf10 \strokec10 modal\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 add\cf4 \strokec4 (\cf12 \strokec12 'hidden'\cf4 \strokec4 );\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 // small toast\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 showToast\cf4 \strokec4 (\cf8 \strokec8 msg\cf4 \strokec4 , \cf8 \strokec8 opts\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \{\})\{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf2 \strokec2 // opts: \{ pulse: boolean \}\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 t\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 document\cf4 \strokec4 .\cf6 \strokec6 createElement\cf4 \strokec4 (\cf12 \strokec12 'div'\cf4 \strokec4 );\cb1 \
+\cb3   \cf10 \strokec10 t\cf4 \strokec4 .\cf8 \strokec8 className\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 'toast'\cf4 \strokec4 ;\cb1 \
+\cb3   \cf11 \strokec11 if\cf4 \strokec4 (\cf8 \strokec8 opts\cf4 \strokec4 .\cf8 \strokec8 pulse\cf4 \strokec4 ) \cf10 \strokec10 t\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 add\cf4 \strokec4 (\cf12 \strokec12 'pulse'\cf4 \strokec4 );\cb1 \
+\cb3   \cf10 \strokec10 t\cf4 \strokec4 .\cf6 \strokec6 setAttribute\cf4 \strokec4 (\cf12 \strokec12 'role'\cf4 \strokec4 , \cf12 \strokec12 'status'\cf4 \strokec4 );\cb1 \
+\cb3   \cf10 \strokec10 t\cf4 \strokec4 .\cf6 \strokec6 setAttribute\cf4 \strokec4 (\cf12 \strokec12 'aria-live'\cf4 \strokec4 , \cf12 \strokec12 'polite'\cf4 \strokec4 );\cb1 \
+\cb3   \cf10 \strokec10 t\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 msg\cf4 \strokec4 ;\cb1 \
+\cb3   \cf8 \strokec8 document\cf4 \strokec4 .\cf8 \strokec8 body\cf4 \strokec4 .\cf6 \strokec6 appendChild\cf4 \strokec4 (\cf10 \strokec10 t\cf4 \strokec4 );\cb1 \
+\cb3   \cf2 \strokec2 // force a reflow to ensure CSS animations trigger\cf4 \cb1 \strokec4 \
+\cb3   \cf2 \strokec2 // eslint-disable-next-line no-unused-expressions\cf4 \cb1 \strokec4 \
+\cb3   \cf10 \strokec10 t\cf4 \strokec4 .\cf10 \strokec10 offsetHeight\cf4 \strokec4 ;\cb1 \
+\cb3   \cf2 \strokec2 // remove pulse class after a little while so CSS can rest (if present)\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 removeAfter\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf9 \strokec9 3200\cf4 \strokec4 ;\cb1 \
+\cb3   \cf6 \strokec6 setTimeout\cf4 \strokec4 (()\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3     \cf10 \strokec10 t\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 remove\cf4 \strokec4 (\cf12 \strokec12 'pulse'\cf4 \strokec4 );\cb1 \
+\cb3   \}, \cf9 \strokec9 800\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 setTimeout\cf4 \strokec4 (()\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3     \cf10 \strokec10 t\cf4 \strokec4 .\cf8 \strokec8 classList\cf4 \strokec4 .\cf6 \strokec6 add\cf4 \strokec4 (\cf12 \strokec12 'hide'\cf4 \strokec4 );\cb1 \
+\cb3   \}, \cf10 \strokec10 removeAfter\cf4 \strokec4  \cf7 \strokec7 -\cf4 \strokec4  \cf9 \strokec9 300\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 setTimeout\cf4 \strokec4 (()\cf5 \strokec5 =>\cf4 \strokec4 \{\cb1 \
+\cb3     \cf10 \strokec10 t\cf4 \strokec4 .\cf6 \strokec6 remove\cf4 \strokec4 ();\cb1 \
+\cb3   \}, \cf10 \strokec10 removeAfter\cf4 \strokec4 );\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 showDonateModal\cf4 \strokec4 (\cf8 \strokec8 playerId\cf4 \strokec4 , \cf8 \strokec8 tagId\cf4 \strokec4 ) \{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 player\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 getPlayerById\cf4 \strokec4 (\cf8 \strokec8 playerId\cf4 \strokec4 ); \cf2 \strokec2 // existing helper assumed\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 tag\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  (\cf10 \strokec10 player\cf4 \strokec4 .\cf8 \strokec8 tags\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  []).\cf6 \strokec6 find\cf4 \strokec4 (\cf8 \strokec8 t\cf4 \strokec4  \cf5 \strokec5 =>\cf4 \strokec4  \cf8 \strokec8 t\cf4 \strokec4 .\cf8 \strokec8 id\cf4 \strokec4  \cf7 \strokec7 ===\cf4 \strokec4  \cf8 \strokec8 tagId\cf4 \strokec4 ) \cf7 \strokec7 ||\cf4 \strokec4  \{ \cf8 \strokec8 name:\cf4 \strokec4  \cf12 \strokec12 'Item'\cf4 \strokec4 , \cf8 \strokec8 price:\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4  \};\cb1 \
+\
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 html\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf12 \strokec12 `\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf12 \cb3 \strokec12       <div class="modal-card">\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12         <h3>DONATE TO \cf5 \strokec5 $\{\cf6 \strokec6 escapeHtml\cf7 \strokec7 (\cf10 \strokec10 player\cf7 \strokec7 .\cf8 \strokec8 firstName\cf7 \strokec7  || \cf10 \strokec10 player\cf7 \strokec7 .\cf8 \strokec8 name\cf7 \strokec7  || \cf12 \strokec12 'Player'\cf7 \strokec7 )\cf5 \strokec5 \}\cf12 \strokec12  \'97 \cf5 \strokec5 $\{\cf6 \strokec6 escapeHtml\cf7 \strokec7 (\cf10 \strokec10 tag\cf7 \strokec7 .\cf8 \strokec8 name\cf7 \strokec7 )\cf5 \strokec5 \}\cf12 \strokec12 </h3>\cf4 \cb1 \strokec4 \
+\
+\cf12 \cb3 \strokec12         <label>Amount player should receive (USD)</label>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12         <input id="donationAmount" type="number" min="0" step="0.01" class="price-input" placeholder="e.g. 25.00" />\cf4 \cb1 \strokec4 \
+\
+\cf12 \cb3 \strokec12         <div class="donate-breakdown card">\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12           <div class="db-row">\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12             <div>Donation</div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12             <div id="db-donation">$0.00</div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12           </div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12           <!-- processing and platform rows removed per request -->\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12         </div>\cf4 \cb1 \strokec4 \
+\
+\cf12 \cb3 \strokec12         <label>Your name</label>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12         <input id="donorName" type="text" class="text-input" />\cf4 \cb1 \strokec4 \
+\
+\cf12 \cb3 \strokec12         <label>Your email</label>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12         <input id="donorEmail" type="email" class="text-input" />\cf4 \cb1 \strokec4 \
+\
+\cf12 \cb3 \strokec12         <label>Message (optional)</label>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12         <textarea id="donorMessage" class="text-input"></textarea>\cf4 \cb1 \strokec4 \
+\
+\cf12 \cb3 \strokec12         <div class="donate-footer">\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12           <div class="donate-actions">\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12             <button id="cancelDonate" class="btn ghost">Cancel</button>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12             <button id="doDonate" class="btn primary" disabled>Donate</button>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12           </div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12           <div class="donate-total-wrap">\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12             <div class="donate-total">Total: <span id="donateTotal">$0.00</span></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12             <div class="donate-fees">Fees: <span id="donateFees">$0.00</span></div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12           </div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12         </div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12       </div>\cf4 \cb1 \strokec4 \
+\cf12 \cb3 \strokec12     `\cf4 \strokec4 ;\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3     \cf6 \strokec6 showModal\cf4 \strokec4 (\cf10 \strokec10 html\cf4 \strokec4 );\cb1 \
+\
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 amountInput\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#donationAmount'\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 donationLabel\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#db-donation'\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 totalLabel\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#donateTotal'\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 feesLabel\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#donateFees'\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 donateBtn\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#doDonate'\cf4 \strokec4 );\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 cancelBtn\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#cancelDonate'\cf4 \strokec4 );\cb1 \
+\
+\cb3     \cf5 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 updateUI\cf4 \strokec4 () \{\cb1 \
+\cb3         \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 val\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 parseFloat\cf4 \strokec4 (\cf10 \strokec10 amountInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 );\cb1 \
+\cb3         \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 valid\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf7 \strokec7 !\cf6 \strokec6 isNaN\cf4 \strokec4 (\cf10 \strokec10 val\cf4 \strokec4 ) \cf7 \strokec7 &&\cf4 \strokec4  \cf10 \strokec10 val\cf4 \strokec4  \cf7 \strokec7 >\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4 ;\cb1 \
+\cb3         \cf11 \strokec11 if\cf4 \strokec4  (\cf7 \strokec7 !\cf10 \strokec10 valid\cf4 \strokec4 ) \{\cb1 \
+\cb3             \cf10 \strokec10 donationLabel\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 formatCurrency\cf4 \strokec4 (\cf9 \strokec9 0\cf4 \strokec4 );\cb1 \
+\cb3             \cf10 \strokec10 totalLabel\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 formatCurrency\cf4 \strokec4 (\cf9 \strokec9 0\cf4 \strokec4 );\cb1 \
+\cb3             \cf10 \strokec10 feesLabel\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 formatCurrency\cf4 \strokec4 (\cf9 \strokec9 0\cf4 \strokec4 );\cb1 \
+\cb3             \cf10 \strokec10 donateBtn\cf4 \strokec4 .\cf8 \strokec8 disabled\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf5 \strokec5 true\cf4 \strokec4 ;\cb1 \
+\cb3             \cf11 \strokec11 return\cf4 \strokec4 ;\cb1 \
+\cb3         \}\cb1 \
+\
+\cb3         \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 breakdown\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 calculateTieredCharge\cf4 \strokec4 (\cf10 \strokec10 val\cf4 \strokec4 ); \cf2 \strokec2 // uses your new function\cf4 \cb1 \strokec4 \
+\cb3         \cf2 \strokec2 // breakdown includes: totalCharged, platformFee, donationAmount, squareFeeEstimate\cf4 \cb1 \strokec4 \
+\cb3         \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 feesTotal\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 roundToCents\cf4 \strokec4 (\cf10 \strokec10 breakdown\cf4 \strokec4 .\cf8 \strokec8 platformFee\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf10 \strokec10 breakdown\cf4 \strokec4 .\cf8 \strokec8 squareFeeEstimate\cf4 \strokec4 );\cb1 \
+\cb3         \cf10 \strokec10 donationLabel\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 formatCurrency\cf4 \strokec4 (\cf10 \strokec10 breakdown\cf4 \strokec4 .\cf8 \strokec8 donationAmount\cf4 \strokec4 );\cb1 \
+\cb3         \cf10 \strokec10 totalLabel\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 formatCurrency\cf4 \strokec4 (\cf10 \strokec10 breakdown\cf4 \strokec4 .\cf8 \strokec8 totalCharged\cf4 \strokec4 );\cb1 \
+\cb3         \cf10 \strokec10 feesLabel\cf4 \strokec4 .\cf8 \strokec8 textContent\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 formatCurrency\cf4 \strokec4 (\cf10 \strokec10 feesTotal\cf4 \strokec4 );\cb1 \
+\cb3         \cf10 \strokec10 donateBtn\cf4 \strokec4 .\cf8 \strokec8 disabled\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf5 \strokec5 false\cf4 \strokec4 ;\cb1 \
+\cb3     \}\cb1 \
+\
+\cb3     \cf10 \strokec10 amountInput\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'input'\cf4 \strokec4 , \cf6 \strokec6 updateUI\cf4 \strokec4 );\cb1 \
+\
+\cb3     \cf10 \strokec10 cancelBtn\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , () \cf5 \strokec5 =>\cf4 \strokec4  \cf6 \strokec6 closeModal\cf4 \strokec4 ());\cb1 \
+\cb3     \cf10 \strokec10 donateBtn\cf4 \strokec4 .\cf6 \strokec6 addEventListener\cf4 \strokec4 (\cf12 \strokec12 'click'\cf4 \strokec4 , () \cf5 \strokec5 =>\cf4 \strokec4  \{\cb1 \
+\cb3         \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 val\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 parseFloat\cf4 \strokec4 (\cf10 \strokec10 amountInput\cf4 \strokec4 .\cf8 \strokec8 value\cf4 \strokec4 );\cb1 \
+\cb3         \cf11 \strokec11 if\cf4 \strokec4  (\cf6 \strokec6 isNaN\cf4 \strokec4 (\cf10 \strokec10 val\cf4 \strokec4 ) \cf7 \strokec7 ||\cf4 \strokec4  \cf10 \strokec10 val\cf4 \strokec4  \cf7 \strokec7 <=\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4 ) \cf11 \strokec11 return\cf4 \strokec4 ;\cb1 \
+\cb3         \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 donorName\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#donorName'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 ();\cb1 \
+\cb3         \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 donorEmail\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#donorEmail'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 ();\cb1 \
+\cb3         \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 donorMessage\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 qs\cf4 \strokec4 (\cf12 \strokec12 '#donorMessage'\cf4 \strokec4 ).\cf8 \strokec8 value\cf4 \strokec4 .\cf6 \strokec6 trim\cf4 \strokec4 ();\cb1 \
+\
+\cb3         \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 breakdown\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 calculateTieredCharge\cf4 \strokec4 (\cf10 \strokec10 val\cf4 \strokec4 );\cb1 \
+\cb3         \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 feesTotal\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 roundToCents\cf4 \strokec4 (\cf10 \strokec10 breakdown\cf4 \strokec4 .\cf8 \strokec8 platformFee\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf10 \strokec10 breakdown\cf4 \strokec4 .\cf8 \strokec8 squareFeeEstimate\cf4 \strokec4 );\cb1 \
+\
+\cb3         \cf2 \strokec2 // existing donation flow: record donation locally and/or open external payment\cf4 \cb1 \strokec4 \
+\cb3         \cf6 \strokec6 recordDonation\cf4 \strokec4 (\{\cb1 \
+\cb3             \cf8 \strokec8 playerId\cf4 \strokec4 ,\cb1 \
+\cb3             \cf8 \strokec8 tagId\cf4 \strokec4 ,\cb1 \
+\cb3             \cf8 \strokec8 donorName\cf4 \strokec4 ,\cb1 \
+\cb3             \cf8 \strokec8 donorEmail\cf4 \strokec4 ,\cb1 \
+\cb3             \cf8 \strokec8 message:\cf4 \strokec4  \cf10 \strokec10 donorMessage\cf4 \strokec4 ,\cb1 \
+\cb3             \cf8 \strokec8 amountToPlayer:\cf4 \strokec4  \cf10 \strokec10 breakdown\cf4 \strokec4 .\cf8 \strokec8 donationAmount\cf4 \strokec4 ,\cb1 \
+\cb3             \cf8 \strokec8 totalCharged:\cf4 \strokec4  \cf10 \strokec10 breakdown\cf4 \strokec4 .\cf8 \strokec8 totalCharged\cf4 \strokec4 ,\cb1 \
+\cb3             \cf8 \strokec8 fees:\cf4 \strokec4  \cf10 \strokec10 feesTotal\cf4 \strokec4 ,\cb1 \
+\cb3             \cf8 \strokec8 platformFee:\cf4 \strokec4  \cf10 \strokec10 breakdown\cf4 \strokec4 .\cf8 \strokec8 platformFee\cf4 \strokec4 ,\cb1 \
+\cb3             \cf8 \strokec8 processingEstimate:\cf4 \strokec4  \cf10 \strokec10 breakdown\cf4 \strokec4 .\cf8 \strokec8 squareFeeEstimate\cf4 \strokec4 ,\cb1 \
+\cb3             \cf8 \strokec8 timestamp:\cf4 \strokec4  \cf13 \strokec13 Date\cf4 \strokec4 .\cf6 \strokec6 now\cf4 \strokec4 ()\cb1 \
+\cb3         \});\cb1 \
+\
+\cb3         \cf6 \strokec6 closeModal\cf4 \strokec4 ();\cb1 \
+\cb3         \cf6 \strokec6 showToast\cf4 \strokec4 (\cf12 \strokec12 'Thank you \'97 donation started'\cf4 \strokec4 , \{ \cf8 \strokec8 pulse:\cf4 \strokec4  \cf5 \strokec5 true\cf4 \strokec4  \});\cb1 \
+\cb3         \cf2 \strokec2 // re-open player page or refresh UI as existing flow does\cf4 \cb1 \strokec4 \
+\cb3         \cf6 \strokec6 setTimeout\cf4 \strokec4 (() \cf5 \strokec5 =>\cf4 \strokec4  \cf6 \strokec6 openPlayerPage\cf4 \strokec4 (\cf8 \strokec8 playerId\cf4 \strokec4 ), \cf9 \strokec9 300\cf4 \strokec4 );\cb1 \
+\cb3     \});\cb1 \
+\
+\cb3     \cf2 \strokec2 // helper small utilities used above (assume equivalents exist in your codebase)\cf4 \cb1 \strokec4 \
+\cb3     \cf5 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 formatCurrency\cf4 \strokec4 (\cf8 \strokec8 n\cf4 \strokec4 ) \{ \cf11 \strokec11 return\cf4 \strokec4  \cf12 \strokec12 '$'\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf13 \strokec13 Number\cf4 \strokec4 (\cf8 \strokec8 n\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf9 \strokec9 0\cf4 \strokec4 ).\cf6 \strokec6 toFixed\cf4 \strokec4 (\cf9 \strokec9 2\cf4 \strokec4 ); \}\cb1 \
+\cb3     \cf5 \strokec5 function\cf4 \strokec4  \cf6 \strokec6 roundToCents\cf4 \strokec4 (\cf8 \strokec8 n\cf4 \strokec4 ) \{ \cf11 \strokec11 return\cf4 \strokec4  \cf8 \strokec8 Math\cf4 \strokec4 .\cf6 \strokec6 round\cf4 \strokec4 ((\cf8 \strokec8 n\cf4 \strokec4  \cf7 \strokec7 +\cf4 \strokec4  \cf13 \strokec13 Number\cf4 \strokec4 .\cf10 \strokec10 EPSILON\cf4 \strokec4 ) \cf7 \strokec7 *\cf4 \strokec4  \cf9 \strokec9 100\cf4 \strokec4 ) \cf7 \strokec7 /\cf4 \strokec4  \cf9 \strokec9 100\cf4 \strokec4 ; \}\cb1 \
+\cb3 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf6 \cb3 \strokec6 init\cf4 \strokec4 ();\cb1 \
+\cf6 \cb3 \strokec6 require\cf4 \strokec4 (\cf12 \strokec12 'dotenv'\cf4 \strokec4 ).\cf6 \strokec6 config\cf4 \strokec4 ();\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 express\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 require\cf4 \strokec4 (\cf12 \strokec12 'express'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 crypto\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 require\cf4 \strokec4 (\cf12 \strokec12 'crypto'\cf4 \strokec4 );\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 app\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf6 \strokec6 express\cf4 \strokec4 ();\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf10 \cb3 \strokec10 app\cf4 \strokec4 .\cf6 \strokec6 use\cf4 \strokec4 (\cf8 \strokec8 express\cf4 \strokec4 .\cf6 \strokec6 json\cf4 \strokec4 ());\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 SQUARE_TOKEN\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 process\cf4 \strokec4 .\cf8 \strokec8 env\cf4 \strokec4 .\cf10 \strokec10 SQUARE_ACCESS_TOKEN\cf4 \strokec4 ;\cb1 \
+\cf5 \cb3 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 LOCATION_ID\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 process\cf4 \strokec4 .\cf8 \strokec8 env\cf4 \strokec4 .\cf10 \strokec10 SQUARE_LOCATION_ID\cf4 \strokec4 ;\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf10 \cb3 \strokec10 app\cf4 \strokec4 .\cf6 \strokec6 post\cf4 \strokec4 (\cf12 \strokec12 '/api/process-payment'\cf4 \strokec4 , \cf5 \strokec5 async\cf4 \strokec4  (\cf8 \strokec8 req\cf4 \strokec4 , \cf8 \strokec8 res\cf4 \strokec4 ) \cf5 \strokec5 =>\cf4 \strokec4  \{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf5 \strokec5 const\cf4 \strokec4  \{ \cf10 \strokec10 source_id\cf4 \strokec4 , \cf10 \strokec10 amount\cf4 \strokec4 , \cf10 \strokec10 donationAmount\cf4 \strokec4 , \cf10 \strokec10 platformFee\cf4 \strokec4  \} \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 req\cf4 \strokec4 .\cf8 \strokec8 body\cf4 \strokec4 ;\cb1 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 idempotencyKey\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 crypto\cf4 \strokec4 .\cf6 \strokec6 randomUUID\cf4 \strokec4 ();\cb1 \
+\cb3   \cf11 \strokec11 try\cf4 \strokec4  \{\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 resp\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf11 \strokec11 await\cf4 \strokec4  \cf6 \strokec6 fetch\cf4 \strokec4 (\cf12 \strokec12 'https://connect.squareupsandbox.com/v2/payments'\cf4 \strokec4 , \{\cb1 \
+\cb3       \cf8 \strokec8 method:\cf4 \strokec4  \cf12 \strokec12 'POST'\cf4 \strokec4 ,\cb1 \
+\cb3       \cf8 \strokec8 headers:\cf4 \strokec4  \{\cb1 \
+\cb3         \cf12 \strokec12 'Content-Type'\cf8 \strokec8 :\cf4 \strokec4  \cf12 \strokec12 'application/json'\cf4 \strokec4 ,\cb1 \
+\cb3         \cf12 \strokec12 'Authorization'\cf8 \strokec8 :\cf4 \strokec4  \cf12 \strokec12 `Bearer \cf5 \strokec5 $\{\cf10 \strokec10 SQUARE_TOKEN\cf5 \strokec5 \}\cf12 \strokec12 `\cf4 \strokec4 ,\cb1 \
+\cb3         \cf12 \strokec12 'Square-Version'\cf8 \strokec8 :\cf4 \strokec4  \cf12 \strokec12 '2023-09-19'\cf4 \cb1 \strokec4 \
+\cb3       \},\cb1 \
+\cb3       \cf8 \strokec8 body:\cf4 \strokec4  \cf8 \strokec8 JSON\cf4 \strokec4 .\cf6 \strokec6 stringify\cf4 \strokec4 (\{\cb1 \
+\cb3         \cf8 \strokec8 source_id\cf4 \strokec4 ,\cb1 \
+\cb3         \cf8 \strokec8 idempotency_key:\cf4 \strokec4  \cf10 \strokec10 idempotencyKey\cf4 \strokec4 ,\cb1 \
+\cb3         \cf8 \strokec8 amount_money:\cf4 \strokec4  \{ \cf8 \strokec8 amount:\cf4 \strokec4  \cf6 \strokec6 parseInt\cf4 \strokec4 (\cf10 \strokec10 amount\cf4 \strokec4 , \cf9 \strokec9 10\cf4 \strokec4 ), \cf8 \strokec8 currency:\cf4 \strokec4  \cf12 \strokec12 'USD'\cf4 \strokec4  \},\cb1 \
+\cb3         \cf8 \strokec8 location_id:\cf4 \strokec4  \cf10 \strokec10 LOCATION_ID\cf4 \strokec4 ,\cb1 \
+\cb3         \cf8 \strokec8 note:\cf4 \strokec4  \cf12 \strokec12 `Donation \cf5 \strokec5 $\{\cf10 \strokec10 donationAmount\cf5 \strokec5 \}\cf12 \strokec12 `\cf4 \cb1 \strokec4 \
+\cb3       \})\cb1 \
+\cb3     \});\cb1 \
+\cb3     \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 data\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf11 \strokec11 await\cf4 \strokec4  \cf10 \strokec10 resp\cf4 \strokec4 .\cf6 \strokec6 json\cf4 \strokec4 ();\cb1 \
+\cb3     \cf11 \strokec11 if\cf4 \strokec4  (\cf7 \strokec7 !\cf10 \strokec10 resp\cf4 \strokec4 .\cf10 \strokec10 ok\cf4 \strokec4 ) \cf11 \strokec11 return\cf4 \strokec4  \cf8 \strokec8 res\cf4 \strokec4 .\cf6 \strokec6 status\cf4 \strokec4 (\cf9 \strokec9 400\cf4 \strokec4 ).\cf6 \strokec6 json\cf4 \strokec4 (\{ \cf8 \strokec8 error:\cf4 \strokec4  \cf10 \strokec10 data\cf4 \strokec4  \});\cb1 \
+\cb3     \cf2 \strokec2 // persist donation in your DB here\cf4 \cb1 \strokec4 \
+\cb3     \cf11 \strokec11 return\cf4 \strokec4  \cf8 \strokec8 res\cf4 \strokec4 .\cf6 \strokec6 json\cf4 \strokec4 (\cf10 \strokec10 data\cf4 \strokec4 );\cb1 \
+\cb3   \} \cf11 \strokec11 catch\cf4 \strokec4  (\cf8 \strokec8 err\cf4 \strokec4 ) \{\cb1 \
+\cb3     \cf11 \strokec11 return\cf4 \strokec4  \cf8 \strokec8 res\cf4 \strokec4 .\cf6 \strokec6 status\cf4 \strokec4 (\cf9 \strokec9 500\cf4 \strokec4 ).\cf6 \strokec6 json\cf4 \strokec4 (\{ \cf8 \strokec8 error:\cf4 \strokec4  \cf8 \strokec8 err\cf4 \strokec4 .\cf8 \strokec8 message\cf4 \strokec4  \});\cb1 \
+\cb3   \}\cb1 \
+\cb3 \});\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf10 \cb3 \strokec10 app\cf4 \strokec4 .\cf6 \strokec6 post\cf4 \strokec4 (\cf12 \strokec12 '/webhook'\cf4 \strokec4 , \cf8 \strokec8 express\cf4 \strokec4 .\cf6 \strokec6 raw\cf4 \strokec4 (\{ \cf8 \strokec8 type:\cf4 \strokec4  \cf12 \strokec12 'application/json'\cf4 \strokec4  \}), (\cf8 \strokec8 req\cf4 \strokec4 , \cf8 \strokec8 res\cf4 \strokec4 ) \cf5 \strokec5 =>\cf4 \strokec4  \{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3   \cf2 \strokec2 // verify Square webhook signature using your webhook secret (recommended)\cf4 \cb1 \strokec4 \
+\cb3   \cf5 \strokec5 const\cf4 \strokec4  \cf10 \strokec10 payload\cf4 \strokec4  \cf7 \strokec7 =\cf4 \strokec4  \cf8 \strokec8 JSON\cf4 \strokec4 .\cf6 \strokec6 parse\cf4 \strokec4 (\cf8 \strokec8 req\cf4 \strokec4 .\cf8 \strokec8 body\cf4 \strokec4 .\cf6 \strokec6 toString\cf4 \strokec4 ());\cb1 \
+\cb3   \cf2 \strokec2 // handle checkout.payment or payment.created events: update player/tag totals\cf4 \cb1 \strokec4 \
+\cb3   \cf8 \strokec8 console\cf4 \strokec4 .\cf6 \strokec6 log\cf4 \strokec4 (\cf12 \strokec12 'webhook event'\cf4 \strokec4 , \cf10 \strokec10 payload\cf4 \strokec4 .\cf8 \strokec8 type\cf4 \strokec4 );\cb1 \
+\cb3   \cf8 \strokec8 res\cf4 \strokec4 .\cf6 \strokec6 status\cf4 \strokec4 (\cf9 \strokec9 200\cf4 \strokec4 ).\cf6 \strokec6 send\cf4 \strokec4 ();\cb1 \
+\cb3 \});\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf10 \cb3 \strokec10 app\cf4 \strokec4 .\cf6 \strokec6 listen\cf4 \strokec4 (\cf8 \strokec8 process\cf4 \strokec4 .\cf8 \strokec8 env\cf4 \strokec4 .\cf10 \strokec10 PORT\cf4 \strokec4  \cf7 \strokec7 ||\cf4 \strokec4  \cf9 \strokec9 4242\cf4 \strokec4 , () \cf5 \strokec5 =>\cf4 \strokec4  \cf8 \strokec8 console\cf4 \strokec4 .\cf6 \strokec6 log\cf4 \strokec4 (\cf12 \strokec12 'server listening'\cf4 \strokec4 ));\cb1 \
+\
+}
